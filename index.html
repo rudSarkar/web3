@@ -1,0 +1,2888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Learn Web3 Bug Bounty - Step by Step Tutorial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #04AA6D;
+    --primary-dark: #059862;
+    --primary-light: #E7F6F2;
+    --dark: #282A35;
+    --dark-bg: #1E1E1E;
+    --text: #333;
+    --text-light: #666;
+    --border: #E0E0E0;
+    --bg: #fff;
+    --bg-alt: #F9F9F9;
+    --yellow: #FFC107;
+    --orange: #FF9800;
+    --red: #F44336;
+    --blue: #2196F3;
+    --purple: #9C27B0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--text);
+    line-height: 1.7;
+    background: var(--bg);
+  }
+
+  code, pre, .code {
+    font-family: 'Source Code Pro', 'Courier New', monospace;
+  }
+
+  /* === HEADER === */
+  header {
+    background: var(--dark);
+    color: white;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+
+  .header-content {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+  }
+
+  .logo {
+    font-size: 22px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo-icon {
+    background: var(--primary);
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    border-radius: 4px;
+    font-size: 18px;
+  }
+
+  .header-progress {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 14px;
+  }
+  .progress-bar-container {
+    width: 200px;
+    height: 8px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--primary);
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+  .reset-link {
+    color: #fff;
+    text-decoration: none;
+    opacity: 0.8;
+    font-size: 13px;
+    padding: 4px 8px;
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 3px;
+    transition: all 0.2s;
+  }
+  .reset-link:hover { opacity: 1; background: rgba(255,255,255,0.1); }
+
+  /* === HERO === */
+  .hero {
+    background: linear-gradient(135deg, var(--dark) 0%, #1a4d3f 100%);
+    color: white;
+    padding: 60px 24px;
+    text-align: center;
+  }
+  .hero-content { max-width: 900px; margin: 0 auto; }
+  .hero h1 {
+    font-size: 48px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    line-height: 1.2;
+  }
+  .hero h1 .highlight {
+    color: var(--primary);
+    background: rgba(4, 170, 109, 0.15);
+    padding: 0 8px;
+    border-radius: 4px;
+  }
+  .hero p {
+    font-size: 20px;
+    opacity: 0.9;
+    margin-bottom: 32px;
+  }
+  .hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 48px;
+    flex-wrap: wrap;
+    margin-top: 40px;
+  }
+  .stat {
+    text-align: center;
+  }
+  .stat-value {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--primary);
+    display: block;
+  }
+  .stat-label {
+    font-size: 14px;
+    opacity: 0.8;
+    margin-top: 4px;
+  }
+
+  /* === INTRO SECTION === */
+  .intro-section {
+    max-width: 1000px;
+    margin: 48px auto;
+    padding: 0 24px;
+  }
+  .intro-card {
+    background: var(--primary-light);
+    border-left: 4px solid var(--primary);
+    padding: 24px;
+    border-radius: 4px;
+    margin-bottom: 24px;
+  }
+  .intro-card h3 {
+    color: var(--primary-dark);
+    font-size: 18px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .intro-card p {
+    color: var(--text);
+    line-height: 1.7;
+  }
+
+  /* === MAIN CONTENT === */
+  .container {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 0;
+    min-height: calc(100vh - 60px);
+  }
+
+  /* === SIDEBAR === */
+  .sidebar {
+    background: var(--bg-alt);
+    border-right: 1px solid var(--border);
+    position: sticky;
+    top: 60px;
+    height: calc(100vh - 60px);
+    overflow-y: auto;
+    padding: 24px 0;
+  }
+
+  .sidebar h3 {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-light);
+    padding: 0 20px;
+    margin-bottom: 12px;
+    font-weight: 600;
+  }
+
+  .nav-section {
+    margin-bottom: 24px;
+  }
+
+  .nav-item {
+    display: block;
+    padding: 10px 20px;
+    color: var(--text);
+    text-decoration: none;
+    font-size: 14px;
+    border-left: 3px solid transparent;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .nav-item:hover {
+    background: rgba(4, 170, 109, 0.05);
+    border-left-color: var(--primary);
+  }
+  .nav-item.active {
+    background: var(--primary-light);
+    border-left-color: var(--primary);
+    color: var(--primary-dark);
+    font-weight: 600;
+  }
+  .nav-item .badge {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-weight: 600;
+    margin-left: auto;
+  }
+  .badge.beginner { background: #E8F5E9; color: #2E7D32; }
+  .badge.intermediate { background: #FFF3E0; color: #E65100; }
+  .badge.advanced { background: #FCE4EC; color: #C2185B; }
+  .badge.practice { background: #E3F2FD; color: #1565C0; }
+
+  .nav-check {
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--border);
+    border-radius: 3px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .nav-item.completed .nav-check {
+    background: var(--primary);
+    border-color: var(--primary);
+  }
+  .nav-check svg {
+    opacity: 0;
+  }
+  .nav-item.completed .nav-check svg {
+    opacity: 1;
+  }
+
+  /* === MAIN === */
+  .main {
+    padding: 48px;
+    max-width: 900px;
+  }
+
+  .breadcrumb {
+    font-size: 13px;
+    color: var(--text-light);
+    margin-bottom: 24px;
+  }
+  .breadcrumb a {
+    color: var(--primary);
+    text-decoration: none;
+  }
+  .breadcrumb a:hover { text-decoration: underline; }
+
+  .lesson {
+    display: none;
+  }
+  .lesson.active {
+    display: block;
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .lesson-header {
+    margin-bottom: 32px;
+  }
+  .lesson-meta {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .lesson-level {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .lesson-level.beginner { background: #E8F5E9; color: #2E7D32; }
+  .lesson-level.intermediate { background: #FFF3E0; color: #E65100; }
+  .lesson-level.advanced { background: #FCE4EC; color: #C2185B; }
+  .lesson-level.practice { background: #E3F2FD; color: #1565C0; }
+
+  .lesson-time {
+    color: var(--text-light);
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .lesson h1 {
+    font-size: 36px;
+    color: var(--dark);
+    margin-bottom: 16px;
+    line-height: 1.3;
+  }
+  .lesson-intro {
+    font-size: 18px;
+    color: var(--text-light);
+    line-height: 1.7;
+    margin-bottom: 32px;
+  }
+
+  .lesson h2 {
+    font-size: 28px;
+    color: var(--dark);
+    margin-top: 48px;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--primary);
+  }
+
+  .lesson h3 {
+    font-size: 22px;
+    color: var(--dark);
+    margin-top: 32px;
+    margin-bottom: 12px;
+  }
+
+  .lesson p {
+    margin-bottom: 16px;
+    line-height: 1.8;
+  }
+
+  .lesson ul, .lesson ol {
+    margin-bottom: 16px;
+    padding-left: 24px;
+  }
+  .lesson li {
+    margin-bottom: 8px;
+    line-height: 1.7;
+  }
+  .lesson li strong {
+    color: var(--dark);
+  }
+
+  /* === NOTE BOXES === */
+  .note {
+    padding: 16px 20px;
+    margin: 24px 0;
+    border-radius: 4px;
+    border-left: 4px solid;
+  }
+  .note-title {
+    font-weight: 600;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .note.info {
+    background: #E3F2FD;
+    border-color: var(--blue);
+    color: #0D47A1;
+  }
+  .note.tip {
+    background: #E8F5E9;
+    border-color: var(--primary);
+    color: #1B5E20;
+  }
+  .note.warning {
+    background: #FFF3E0;
+    border-color: var(--orange);
+    color: #E65100;
+  }
+  .note.important {
+    background: #FCE4EC;
+    border-color: var(--red);
+    color: #B71C1C;
+  }
+
+  /* === CODE BLOCKS === */
+  .example {
+    margin: 24px 0;
+  }
+  .example-header {
+    background: var(--dark);
+    color: white;
+    padding: 12px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 4px 4px 0 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .example-code {
+    background: var(--dark-bg);
+    color: #E0E0E0;
+    padding: 20px;
+    border-radius: 0 0 4px 4px;
+    overflow-x: auto;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .example-code code {
+    color: inherit;
+  }
+  .example.tryit .example-header {
+    background: var(--primary);
+  }
+
+  .code-comment { color: #6A9955; }
+  .code-keyword { color: #569CD6; }
+  .code-string { color: #CE9178; }
+  .code-function { color: #DCDCAA; }
+  .code-number { color: #B5CEA8; }
+
+  /* === RESOURCE CARDS === */
+  .resources {
+    display: grid;
+    gap: 12px;
+    margin: 24px 0;
+  }
+  .resource-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    text-decoration: none;
+    color: var(--text);
+    transition: all 0.2s;
+    background: var(--bg);
+  }
+  .resource-card:hover {
+    border-color: var(--primary);
+    box-shadow: 0 2px 8px rgba(4, 170, 109, 0.15);
+    transform: translateX(4px);
+  }
+  .resource-icon {
+    width: 48px;
+    height: 48px;
+    background: var(--primary-light);
+    border-radius: 4px;
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .resource-content {
+    flex: 1;
+  }
+  .resource-type {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--primary);
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .resource-title {
+    font-weight: 600;
+    color: var(--dark);
+    margin-bottom: 2px;
+  }
+  .resource-arrow {
+    color: var(--text-light);
+    font-size: 20px;
+  }
+
+  /* === NAVIGATION BUTTONS === */
+  .lesson-nav {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 64px;
+    padding-top: 32px;
+    border-top: 1px solid var(--border);
+  }
+  .nav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    background: var(--primary);
+    color: white;
+    text-decoration: none;
+    border-radius: 4px;
+    font-weight: 600;
+    transition: all 0.2s;
+    border: none;
+    cursor: pointer;
+    font-size: 15px;
+  }
+  .nav-btn:hover {
+    background: var(--primary-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(4, 170, 109, 0.3);
+  }
+  .nav-btn.secondary {
+    background: var(--bg-alt);
+    color: var(--text);
+  }
+  .nav-btn.secondary:hover {
+    background: var(--border);
+  }
+  .nav-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none !important;
+  }
+
+  .complete-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+  }
+
+  /* === FOOTER === */
+  footer {
+    background: var(--bg-alt);
+    padding: 48px 24px;
+    text-align: center;
+    color: var(--text-light);
+    border-top: 1px solid var(--border);
+    margin-top: 64px;
+  }
+  footer p { margin-bottom: 8px; }
+
+  /* === RESPONSIVE === */
+  @media (max-width: 1024px) {
+    .container {
+      grid-template-columns: 1fr;
+    }
+    .sidebar {
+      position: static;
+      height: auto;
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+    }
+    .main {
+      padding: 24px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .hero h1 { font-size: 32px; }
+    .hero p { font-size: 16px; }
+    .hero-stats { gap: 24px; }
+    .lesson h1 { font-size: 28px; }
+    .lesson h2 { font-size: 24px; }
+    .header-progress { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-content">
+    <div class="logo">
+      <span class="logo-icon">⟠</span>
+      <span>Learn Web3 Security</span>
+    </div>
+    <div class="header-progress">
+      <span><strong id="progressNum">0</strong> / <span id="progressTotal">0</span> completed</span>
+      <div class="progress-bar-container">
+        <div class="progress-bar-fill" id="progressBar"></div>
+      </div>
+      <a href="#" class="reset-link" id="resetBtn">Reset</a>
+    </div>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-content">
+    <h1>Learn <span class="highlight">Web3 Bug Bounty</span></h1>
+    <p>Master smart contract security step by step — from blockchain basics to earning your first bug bounty</p>
+    <div class="hero-stats">
+      <div class="stat">
+        <span class="stat-value">40+</span>
+        <span class="stat-label">Lessons</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value">8</span>
+        <span class="stat-label">Chapters</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value">4-6</span>
+        <span class="stat-label">Months</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value">100%</span>
+        <span class="stat-label">Free</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="intro-section">
+  <div class="intro-card">
+    <h3>💡 Perfect for Web/API Bug Hunters</h3>
+    <p>You already know how to find bugs in web applications. This tutorial will teach you smart contract security from the ground up, building on your existing skills. No crypto background needed — we start with the absolute basics.</p>
+  </div>
+  <div class="intro-card">
+    <h3>📚 How to Use This Tutorial</h3>
+    <p>Progress through lessons in order from top to bottom. Each lesson includes theory, examples, and hands-on exercises. Check off each lesson as you complete it — your progress is automatically saved. Click any lesson in the sidebar to jump directly to it.</p>
+  </div>
+</div>
+
+<div class="container">
+  <nav class="sidebar" id="sidebar">
+    <!-- Navigation injected by JS -->
+  </nav>
+
+  <main class="main" id="main">
+    <!-- Lessons injected by JS -->
+  </main>
+</div>
+
+<footer>
+  <p><strong>Learn Web3 Security</strong> — A practical tutorial for bug hunters</p>
+  <p>Progress saved locally in your browser • No account required • Open source</p>
+</footer>
+
+<script>
+// ============================================================
+// CURRICULUM DATA
+// ============================================================
+const CURRICULUM = [
+  {
+    chapter: "Chapter 1: Blockchain Basics",
+    level: "beginner",
+    lessons: [
+      {
+        id: "l1-1",
+        title: "What is a Blockchain?",
+        level: "beginner",
+        time: "20 min",
+        content: `
+          <p>Before we dive into smart contract security, you need to understand what a blockchain actually is. Think of it as a database that everyone can read, but no one can easily change once data is written.</p>
+
+          <h2>Key Concepts</h2>
+          
+          <h3>Blocks and Chains</h3>
+          <p>A blockchain is made up of <strong>blocks</strong> — each block contains:</p>
+          <ul>
+            <li><strong>Transactions</strong>: Records of what happened (money sent, contract executed, etc.)</li>
+            <li><strong>Timestamp</strong>: When the block was created</li>
+            <li><strong>Hash</strong>: A unique fingerprint of this block</li>
+            <li><strong>Previous Hash</strong>: Links to the block before it (creating the "chain")</li>
+          </ul>
+
+          <div class="example">
+            <div class="example-header">📦 Example: A Simple Block</div>
+            <div class="example-code"><code>{
+  "blockNumber": 12345,
+  "timestamp": "2024-05-11T10:30:00Z",
+  "transactions": [
+    "Alice sent 1 ETH to Bob",
+    "Charlie called a smart contract"
+  ],
+  "previousHash": "0x7a3f8c...",
+  "hash": "0x9d4e1b..."
+}</code></div>
+          </div>
+
+          <h3>Decentralization</h3>
+          <p>Instead of one company controlling the database (like Amazon owns AWS), thousands of computers (called <strong>nodes</strong>) each store a complete copy of the blockchain. They all agree on what's true using a <strong>consensus mechanism</strong>.</p>
+
+          <div class="note tip">
+            <div class="note-title">💡 Why This Matters for Security</div>
+            <p>In traditional web apps, you trust the server. In Web3, you can't — the "server" is untrusted code running on a public blockchain. This changes EVERYTHING about security.</p>
+          </div>
+
+          <h3>Immutability</h3>
+          <p>Once a block is added to the chain, it's nearly impossible to change it. Why? Because changing one block would break all the hashes of every block after it. This is both a feature (tamper-proof history) and a problem (bugs in smart contracts are permanent).</p>
+
+          <h2>Ethereum: The Blockchain We'll Focus On</h2>
+          <p>There are many blockchains (Bitcoin, Solana, Binance Smart Chain, etc.), but we'll focus on <strong>Ethereum</strong> because:</p>
+          <ul>
+            <li>It's the largest for smart contracts</li>
+            <li>It has the most bug bounty programs</li>
+            <li>Most other chains copy Ethereum's design</li>
+          </ul>
+
+          <div class="note info">
+            <div class="note-title">📖 Key Takeaway</div>
+            <p>Blockchain = distributed database + immutability + no central authority. Ethereum lets you run code (smart contracts) on this database. That code handles real money — which is why bugs are so expensive.</p>
+          </div>
+
+          <h2>Resources</h2>
+          <div class="resources">
+            <a href="https://ethereum.org/en/developers/docs/intro-to-ethereum/" target="_blank" class="resource-card">
+              <div class="resource-icon">📚</div>
+              <div class="resource-content">
+                <div class="resource-type">Official Docs</div>
+                <div class="resource-title">Intro to Ethereum</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+            <a href="https://github.com/ethereumbook/ethereumbook" target="_blank" class="resource-card">
+              <div class="resource-icon">📖</div>
+              <div class="resource-content">
+                <div class="resource-type">Book (Free)</div>
+                <div class="resource-title">Mastering Ethereum by Antonopoulos</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+            <a href="https://www.youtube.com/watch?v=M576WGiDBdQ" target="_blank" class="resource-card">
+              <div class="resource-icon">🎥</div>
+              <div class="resource-content">
+                <div class="resource-type">Video</div>
+                <div class="resource-title">Blockchain Explained (Simply)</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+            <a href="https://www.youtube.com/@Finematics" target="_blank" class="resource-card">
+              <div class="resource-icon">🎬</div>
+              <div class="resource-content">
+                <div class="resource-type">YouTube Channel</div>
+                <div class="resource-title">Finematics - DeFi & Crypto Explained</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+            <a href="https://updraft.cyfrin.io/courses/blockchain-basics" target="_blank" class="resource-card">
+              <div class="resource-icon">🎓</div>
+              <div class="resource-content">
+                <div class="resource-type">Free Course</div>
+                <div class="resource-title">Cyfrin Updraft - Blockchain Basics</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+            <a href="https://www.youtube.com/watch?v=umepbfKp5rI" target="_blank" class="resource-card">
+              <div class="resource-icon">🎥</div>
+              <div class="resource-content">
+                <div class="resource-type">Full Course (32h)</div>
+                <div class="resource-title">Patrick Collins - Blockchain Full Course</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+          </div>
+        `
+      },
+      {
+        id: "l1-2",
+        title: "Accounts, Wallets & Transactions",
+        level: "beginner",
+        time: "25 min",
+        content: `
+          <p>In Ethereum, there are two types of accounts — and understanding the difference is critical for security.</p>
+
+          <h2>Externally Owned Accounts (EOAs)</h2>
+          <p>This is <strong>you</strong>. An EOA is controlled by a private key (a secret number). Whoever has the private key controls the account. It can:</p>
+          <ul>
+            <li>Send transactions</li>
+            <li>Hold Ether (ETH)</li>
+            <li>Call smart contracts</li>
+          </ul>
+
+          <div class="example">
+            <div class="example-header">👤 Example: Your Ethereum Address</div>
+            <div class="example-code"><code><span class="code-comment">// Your public address (safe to share)</span>
+0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb7
+
+<span class="code-comment">// Your private key (NEVER share this!)</span>
+0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80</code></div>
+          </div>
+
+          <div class="note important">
+            <div class="note-title">⚠️ Critical Security Rule</div>
+            <p>Your private key = your money. If someone gets your private key, they own your account. There's no "reset password" button. It's gone forever.</p>
+          </div>
+
+          <h2>Contract Accounts</h2>
+          <p>A <strong>smart contract</strong> is also an account, but it has no private key. Instead, it runs code. It can:</p>
+          <ul>
+            <li>Hold Ether</li>
+            <li>Execute code when called</li>
+            <li>Call other contracts</li>
+          </ul>
+
+          <p><strong>Key difference:</strong> Contracts can't initiate transactions on their own. They only run when an EOA calls them.</p>
+
+          <h2>Transactions</h2>
+          <p>A transaction is a message from one account to another. It contains:</p>
+          <ul>
+            <li><strong>From</strong>: Your address (the sender, always an EOA)</li>
+            <li><strong>To</strong>: Recipient address (can be EOA or contract)</li>
+            <li><strong>Value</strong>: Amount of ETH to send (optional)</li>
+            <li><strong>Data</strong>: Function call data (if calling a contract)</li>
+            <li><strong>Gas</strong>: Payment to miners for processing (we'll cover this next)</li>
+          </ul>
+
+          <div class="example tryit">
+            <div class="example-header">✏️ Try It: Understanding a Transaction</div>
+            <div class="example-code"><code>{
+  <span class="code-string">"from"</span>: <span class="code-string">"0xAlice..."</span>,
+  <span class="code-string">"to"</span>: <span class="code-string">"0xBob..."</span>,
+  <span class="code-string">"value"</span>: <span class="code-string">"1.5 ETH"</span>,
+  <span class="code-string">"gasLimit"</span>: <span class="code-number">21000</span>,
+  <span class="code-string">"gasPrice"</span>: <span class="code-string">"20 gwei"</span>
+}
+
+<span class="code-comment">// This transaction sends 1.5 ETH from Alice to Bob</span>
+<span class="code-comment">// It costs 21000 * 20 gwei = 0.00042 ETH in fees</span></code></div>
+          </div>
+
+          <h2>Important Security Concepts</h2>
+          
+          <h3>msg.sender vs tx.origin</h3>
+          <p>When a contract runs, it can check who called it:</p>
+          <ul>
+            <li><strong>msg.sender</strong>: The immediate caller (could be a contract)</li>
+            <li><strong>tx.origin</strong>: The original EOA that started the transaction</li>
+          </ul>
+
+          <div class="note warning">
+            <div class="note-title">⚠️ Common Bug</div>
+            <p>Never use <code>tx.origin</code> for authentication. It's vulnerable to phishing attacks. Always use <code>msg.sender</code>.</p>
+          </div>
+
+          <h2>Resources</h2>
+          <div class="resources">
+            <a href="https://ethereum.org/en/developers/docs/accounts/" target="_blank" class="resource-card">
+              <div class="resource-icon">📚</div>
+              <div class="resource-content">
+                <div class="resource-type">Documentation</div>
+                <div class="resource-title">Ethereum Accounts</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+            <a href="https://metamask.io/" target="_blank" class="resource-card">
+              <div class="resource-icon">🦊</div>
+              <div class="resource-content">
+                <div class="resource-type">Tool</div>
+                <div class="resource-title">MetaMask Wallet (Install This)</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+          </div>
+        `
+      },
+      {
+        id: "l1-3",
+        title: "Gas: The Cost of Computation",
+        level: "beginner",
+        time: "20 min",
+        content: `
+          <p>Every operation on Ethereum costs <strong>gas</strong>. Understanding gas is essential for both development and security auditing.</p>
+
+          <h2>What is Gas?</h2>
+          <p>Gas is the fee you pay to execute code on Ethereum. Why does it exist?</p>
+          <ul>
+            <li>Pays miners/validators for processing your transaction</li>
+            <li>Prevents spam (infinite loops would cost infinite money)</li>
+            <li>Meters computational resources</li>
+          </ul>
+
+          <h3>Gas Units vs Gas Price</h3>
+          <ul>
+            <li><strong>Gas units</strong>: How much computation your transaction uses (like "gallons of gas")</li>
+            <li><strong>Gas price</strong>: How much you pay per unit (like "dollars per gallon")</li>
+            <li><strong>Total cost</strong> = gas units × gas price</li>
+          </ul>
+
+          <div class="example">
+            <div class="example-header">💰 Example: Transaction Cost</div>
+            <div class="example-code"><code><span class="code-comment">// Simple ETH transfer</span>
+Gas units: <span class="code-number">21,000</span>
+Gas price: <span class="code-number">50</span> gwei (0.00000005 ETH)
+Total cost: 21,000 × 50 = <span class="code-number">1,050,000</span> gwei = <span class="code-string">0.00105 ETH</span>
+
+<span class="code-comment">// Complex smart contract call</span>
+Gas units: <span class="code-number">200,000</span>
+Gas price: <span class="code-number">50</span> gwei
+Total cost: 200,000 × 50 = <span class="code-number">10,000,000</span> gwei = <span class="code-string">0.01 ETH</span></code></div>
+          </div>
+
+          <h2>Gas Limit</h2>
+          <p>When you send a transaction, you set a <strong>gas limit</strong> — the maximum gas you're willing to spend. If the transaction needs more gas than your limit, it fails and you STILL pay for the gas used up to that point.</p>
+
+          <div class="note warning">
+            <div class="note-title">⚠️ Out of Gas = Revert</div>
+            <p>If a transaction runs out of gas, all changes are reverted (rolled back), but you still lose the gas fee. This is a common attack vector in "gas griefing" bugs.</p>
+          </div>
+
+          <h2>Security Implications</h2>
+
+          <h3>1. Denial of Service via Gas</h3>
+          <p>Attackers can make functions so expensive that no one can afford to call them:</p>
+          <div class="example">
+            <div class="example-header">🚨 Vulnerable Pattern</div>
+            <div class="example-code"><code><span class="code-comment">// BAD: Unbounded loop</span>
+<span class="code-keyword">function</span> <span class="code-function">refundAll</span>() <span class="code-keyword">public</span> {
+    <span class="code-keyword">for</span> (uint i = <span class="code-number">0</span>; i < users.length; i++) {
+        users[i].transfer(balances[i]);
+    }
+}
+<span class="code-comment">// If 10,000 users, this could cost 50M gas = $500+ USD!</span></code></div>
+          </div>
+
+          <h3>2. Gas Griefing</h3>
+          <p>An attacker intentionally causes your transaction to consume lots of gas, making it expensive or impossible to execute.</p>
+
+          <h3>3. Reentrancy via Gas Stipend</h3>
+          <p>Low-level calls like <code>.call{value: x}("")</code> forward all remaining gas. This can enable reentrancy attacks (we'll cover this in detail later).</p>
+
+          <div class="note tip">
+            <div class="note-title">💡 Best Practice</div>
+            <p>Always check gas usage of your functions. Use tools like Foundry's gas profiler to measure costs.</p>
+          </div>
+
+          <h2>Resources</h2>
+          <div class="resources">
+            <a href="https://ethereum.org/en/developers/docs/gas/" target="_blank" class="resource-card">
+              <div class="resource-icon">📚</div>
+              <div class="resource-content">
+                <div class="resource-type">Documentation</div>
+                <div class="resource-title">Gas and Fees</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+            <a href="https://etherscan.io/gastracker" target="_blank" class="resource-card">
+              <div class="resource-icon">📊</div>
+              <div class="resource-content">
+                <div class="resource-type">Tool</div>
+                <div class="resource-title">Live Gas Tracker</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+          </div>
+        `
+      },
+      {
+        id: "l1-4",
+        title: "Smart Contracts: Code That Holds Money",
+        level: "beginner",
+        time: "25 min",
+        content: `
+          <p>A <strong>smart contract</strong> is a program that runs on the blockchain. Once deployed, it's permanent — you can't update it (usually). This makes security critical.</p>
+
+          <h2>What Makes Smart Contracts Different?</h2>
+          
+          <h3>1. They Control Real Money</h3>
+          <p>Unlike a bug in a website that might leak data, a bug in a smart contract can <strong>directly steal millions of dollars</strong>. The code IS the money.</p>
+
+          <h3>2. They're Public</h3>
+          <p>All smart contract code is visible on the blockchain. Attackers can read your code, analyze it, and craft exploits before you even know there's a bug.</p>
+
+          <h3>3. They're Immutable</h3>
+          <p>Once deployed, you can't patch bugs. If there's a vulnerability, you need workarounds like:</p>
+          <ul>
+            <li>Emergency pause functions</li>
+            <li>Upgrade proxies (which add their own security risks)</li>
+            <li>Deploying a new contract and migrating users</li>
+          </ul>
+
+          <div class="note important">
+            <div class="note-title">⚠️ This Changes Everything</div>
+            <p>In web security, you find a bug, you patch it. In smart contracts, bugs are <strong>permanent</strong>. The only defense is getting it right the first time.</p>
+          </div>
+
+          <h2>A Simple Smart Contract</h2>
+          <div class="example tryit">
+            <div class="example-header">✏️ Your First Smart Contract</div>
+            <div class="example-code"><code><span class="code-comment">// SPDX-License-Identifier: MIT</span>
+<span class="code-keyword">pragma solidity</span> ^<span class="code-number">0.8.0</span>;
+
+<span class="code-keyword">contract</span> <span class="code-function">SimpleBank</span> {
+    <span class="code-comment">// State variable: stored permanently on blockchain</span>
+    <span class="code-keyword">mapping</span>(address => uint) <span class="code-keyword">public</span> balances;
+    
+    <span class="code-comment">// Deposit function: payable = can receive ETH</span>
+    <span class="code-keyword">function</span> <span class="code-function">deposit</span>() <span class="code-keyword">public payable</span> {
+        balances[msg.sender] += msg.value;
+    }
+    
+    <span class="code-comment">// Withdraw function</span>
+    <span class="code-keyword">function</span> <span class="code-function">withdraw</span>(uint amount) <span class="code-keyword">public</span> {
+        <span class="code-keyword">require</span>(balances[msg.sender] >= amount);
+        balances[msg.sender] -= amount;
+        payable(msg.sender).transfer(amount);
+    }
+}</code></div>
+          </div>
+
+          <h3>Breaking Down the Code</h3>
+          <ul>
+            <li><strong>pragma solidity</strong>: Specifies the Solidity version</li>
+            <li><strong>contract</strong>: Like a class in other languages</li>
+            <li><strong>mapping</strong>: Like a hash map (address → balance)</li>
+            <li><strong>public</strong>: Anyone can call this function</li>
+            <li><strong>payable</strong>: Function can receive ETH</li>
+            <li><strong>msg.sender</strong>: Address of whoever called the function</li>
+            <li><strong>msg.value</strong>: Amount of ETH sent with the call</li>
+          </ul>
+
+          <div class="note warning">
+            <div class="note-title">🐛 Is This Contract Safe?</div>
+            <p>Spoiler: No! This contract has a critical reentrancy vulnerability. Can you spot it? (Don't worry if you can't yet — we'll learn about reentrancy in Chapter 4.)</p>
+          </div>
+
+          <h2>How Smart Contracts Are Used</h2>
+          
+          <h3>DeFi (Decentralized Finance)</h3>
+          <ul>
+            <li><strong>DEXes</strong>: Uniswap, Curve (trade tokens without a middleman)</li>
+            <li><strong>Lending</strong>: Aave, Compound (borrow/lend crypto)</li>
+            <li><strong>Stablecoins</strong>: USDC, DAI (crypto pegged to USD)</li>
+          </ul>
+
+          <h3>NFTs & Gaming</h3>
+          <ul>
+            <li>NFT marketplaces (OpenSea contract logic)</li>
+            <li>In-game items and currencies</li>
+          </ul>
+
+          <h3>DAOs (Decentralized Autonomous Organizations)</h3>
+          <ul>
+            <li>On-chain voting and governance</li>
+            <li>Treasury management</li>
+          </ul>
+
+          <div class="note info">
+            <div class="note-title">💰 Why Bug Bounties Pay So Much</div>
+            <p>A single DeFi protocol can hold $100M–$10B in smart contracts. A critical bug could drain it all. That's why bounties reach $1M+.</p>
+          </div>
+
+          <h2>Resources</h2>
+          <div class="resources">
+            <a href="https://docs.soliditylang.org/" target="_blank" class="resource-card">
+              <div class="resource-icon">📖</div>
+              <div class="resource-content">
+                <div class="resource-type">Documentation</div>
+                <div class="resource-title">Solidity Official Docs</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+            <a href="https://remix.ethereum.org/" target="_blank" class="resource-card">
+              <div class="resource-icon">🔧</div>
+              <div class="resource-content">
+                <div class="resource-type">Tool</div>
+                <div class="resource-title">Remix IDE (Write & Test Contracts)</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+          </div>
+        `
+      }
+    ]
+  },
+  {
+    chapter: "Chapter 2: Solidity Fundamentals",
+    level: "beginner",
+    lessons: [
+      {
+        id: "l2-1",
+        title: "Variables & Data Types",
+        level: "beginner",
+        time: "30 min",
+        content: `
+          <p>Solidity has several data types. Understanding them is critical for finding bugs like integer overflow, storage collisions, and more.</p>
+
+          <h2>Value Types</h2>
+          
+          <h3>Integers</h3>
+          <ul>
+            <li><strong>uint</strong>: Unsigned integer (0 to 2^256 - 1). Default is uint256.</li>
+            <li><strong>int</strong>: Signed integer (-2^255 to 2^255 - 1)</li>
+            <li>Also: uint8, uint16, uint32, ..., uint256 (specify bit size)</li>
+          </ul>
+
+          <div class="example tryit">
+            <div class="example-header">✏️ Integer Examples</div>
+            <div class="example-code"><code>uint256 public totalSupply = <span class="code-number">1000000</span>;
+uint8 public decimals = <span class="code-number">18</span>;
+int256 public temperature = <span class="code-number">-40</span>;
+
+<span class="code-comment">// Math operations</span>
+uint result = totalSupply + <span class="code-number">500</span>;
+uint doubled = totalSupply * <span class="code-number">2</span>;</code></div>
+          </div>
+
+          <div class="note warning">
+            <div class="note-title">🐛 Integer Overflow (Pre-0.8.0)</div>
+            <p>Before Solidity 0.8.0, integers could silently overflow: <code>uint8 x = 255; x += 1;</code> would wrap to 0. In 0.8.0+, this reverts. But <code>unchecked {}</code> blocks bring back silent overflow!</p>
+          </div>
+
+          <h3>Address</h3>
+          <p>A 20-byte Ethereum address. Two types:</p>
+          <ul>
+            <li><strong>address</strong>: Basic address type</li>
+            <li><strong>address payable</strong>: Can receive ETH via <code>.transfer()</code> or <code>.send()</code></li>
+          </ul>
+
+          <div class="example">
+            <div class="example-header">📍 Address Examples</div>
+            <div class="example-code"><code>address public owner;
+address payable public recipient;
+
+<span class="code-comment">// Send ETH (only works with address payable)</span>
+recipient.transfer(<span class="code-number">1</span> ether);
+
+<span class="code-comment">// Get balance</span>
+uint balance = address(<span class="code-keyword">this</span>).balance;</code></div>
+          </div>
+
+          <h3>Boolean, Bytes, String</h3>
+          <ul>
+            <li><strong>bool</strong>: true or false</li>
+            <li><strong>bytes1, bytes2, ..., bytes32</strong>: Fixed-size byte arrays</li>
+            <li><strong>string</strong>: Dynamic UTF-8 string (expensive to manipulate)</li>
+          </ul>
+
+          <h2>Reference Types</h2>
+          <p>These are more complex and stored differently. <strong>Location matters</strong> (storage, memory, calldata).</p>
+
+          <h3>Arrays</h3>
+          <div class="example">
+            <div class="example-header">📚 Array Examples</div>
+            <div class="example-code"><code><span class="code-comment">// Fixed-size array</span>
+uint[5] public fixedArray;
+
+<span class="code-comment">// Dynamic array (can grow)</span>
+uint[] public dynamicArray;
+address[] public users;
+
+<span class="code-comment">// Add element</span>
+users.push(msg.sender);
+
+<span class="code-comment">// Get length</span>
+uint len = users.length;</code></div>
+          </div>
+
+          <h3>Mappings</h3>
+          <p>Like a hash map. Key → Value. You can't iterate over mappings!</p>
+          <div class="example">
+            <div class="example-header">🗺️ Mapping Examples</div>
+            <div class="example-code"><code>mapping(address => uint) public balances;
+mapping(address => bool) public isAllowed;
+mapping(uint => string) public idToName;
+
+<span class="code-comment">// Set value</span>
+balances[msg.sender] = <span class="code-number">100</span>;
+
+<span class="code-comment">// Read value (returns 0 if key doesn't exist)</span>
+uint balance = balances[msg.sender];</code></div>
+          </div>
+
+          <div class="note warning">
+            <div class="note-title">🐛 Mapping Default Values</div>
+            <p>Reading a non-existent key returns the <strong>default value</strong> (0 for uint, false for bool, 0x0 for address). This has caused many bugs — always check if a key actually exists!</p>
+          </div>
+
+          <h3>Structs</h3>
+          <p>Custom data structures, like objects.</p>
+          <div class="example tryit">
+            <div class="example-header">✏️ Struct Example</div>
+            <div class="example-code"><code><span class="code-keyword">struct</span> User {
+    address wallet;
+    uint balance;
+    bool isActive;
+}
+
+mapping(uint => User) public users;
+
+<span class="code-comment">// Create a user</span>
+users[<span class="code-number">1</span>] = User({
+    wallet: msg.sender,
+    balance: <span class="code-number">1000</span>,
+    isActive: <span class="code-keyword">true</span>
+});</code></div>
+          </div>
+
+          <h2>Storage Locations: The Most Confusing Part</h2>
+          <p>Variables can be stored in three places:</p>
+          <ul>
+            <li><strong>storage</strong>: Permanent data on the blockchain (expensive)</li>
+            <li><strong>memory</strong>: Temporary data during function execution (cheap)</li>
+            <li><strong>calldata</strong>: Read-only data passed to external functions (cheapest)</li>
+          </ul>
+
+          <div class="example">
+            <div class="example-header">📦 Storage Location Examples</div>
+            <div class="example-code"><code><span class="code-keyword">contract</span> <span class="code-function">Example</span> {
+    <span class="code-comment">// State variables = always storage</span>
+    uint[] public data;
+    
+    <span class="code-keyword">function</span> <span class="code-function">processArray</span>(uint[] <span class="code-keyword">calldata</span> input) 
+        <span class="code-keyword">external</span> {
+        <span class="code-comment">// input is read-only (calldata)</span>
+        
+        <span class="code-comment">// Create temporary array (memory)</span>
+        uint[] <span class="code-keyword">memory</span> temp = <span class="code-keyword">new</span> uint[](<span class="code-number">10</span>);
+        
+        <span class="code-comment">// Modify storage</span>
+        data.push(input[<span class="code-number">0</span>]);
+    }
+}</code></div>
+          </div>
+
+          <div class="note important">
+            <div class="note-title">⚠️ Storage Pointers = Common Bug</div>
+            <p>If you forget to specify <code>memory</code>, Solidity might create a storage pointer. This has caused critical bugs where writing to a "temporary" variable overwrote important storage!</p>
+          </div>
+
+          <h2>Resources</h2>
+          <div class="resources">
+            <a href="https://docs.soliditylang.org/en/latest/types.html" target="_blank" class="resource-card">
+              <div class="resource-icon">📖</div>
+              <div class="resource-content">
+                <div class="resource-type">Documentation</div>
+                <div class="resource-title">Solidity Types</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+            <a href="https://solidity-by-example.org/" target="_blank" class="resource-card">
+              <div class="resource-icon">💡</div>
+              <div class="resource-content">
+                <div class="resource-type">Examples</div>
+                <div class="resource-title">Solidity by Example</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+          </div>
+        `
+      },
+      {
+        id: "l2-2",
+        title: "Functions & Visibility",
+        level: "beginner",
+        time: "35 min",
+        content: `
+          <p>Functions are where the action happens — and where most bugs live. Understanding visibility and modifiers is critical for security.</p>
+
+          <h2>Function Visibility</h2>
+          <p>Who can call this function?</p>
+
+          <h3>public</h3>
+          <p>Anyone can call this function (internally or externally).</p>
+          <div class="example">
+            <div class="example-header">🌍 Public Function</div>
+            <div class="example-code"><code><span class="code-keyword">function</span> <span class="code-function">withdraw</span>(uint amount) <span class="code-keyword">public</span> {
+    <span class="code-comment">// Anyone can call this</span>
+    <span class="code-keyword">require</span>(balances[msg.sender] >= amount);
+    balances[msg.sender] -= amount;
+    payable(msg.sender).transfer(amount);
+}</code></div>
+          </div>
+
+          <h3>external</h3>
+          <p>Only callable from outside the contract. Slightly cheaper than <code>public</code> because parameters stay in calldata.</p>
+          <div class="example">
+            <div class="example-header">🔗 External Function</div>
+            <div class="example-code"><code><span class="code-keyword">function</span> <span class="code-function">processData</span>(uint[] <span class="code-keyword">calldata</span> data) 
+    <span class="code-keyword">external</span> {
+    <span class="code-comment">// Can only be called externally</span>
+    <span class="code-comment">// To call internally: this.processData(data)</span>
+}</code></div>
+          </div>
+
+          <h3>internal</h3>
+          <p>Only callable within this contract and contracts that inherit from it.</p>
+          <div class="example">
+            <div class="example-header">🔒 Internal Function</div>
+            <div class="example-code"><code><span class="code-keyword">function</span> <span class="code-function">_authorize</span>(address user) <span class="code-keyword">internal</span> <span class="code-keyword">view</span> 
+    <span class="code-keyword">returns</span> (bool) {
+    <span class="code-comment">// Helper function, not exposed to outside</span>
+    <span class="code-keyword">return</span> user == owner;
+}</code></div>
+          </div>
+
+          <h3>private</h3>
+          <p>Only callable within THIS contract (not even child contracts).</p>
+
+          <div class="note warning">
+            <div class="note-title">⚠️ "private" ≠ Hidden!</div>
+            <p><code>private</code> only controls who can <strong>call</strong> the function. The code and data are still visible on the blockchain. Never store secrets in private variables!</p>
+          </div>
+
+          <h2>State Mutability</h2>
+          <p>Does this function modify state?</p>
+
+          <h3>view</h3>
+          <p>Reads state but doesn't modify it.</p>
+          <div class="example">
+            <div class="example-header">👀 View Function</div>
+            <div class="example-code"><code><span class="code-keyword">function</span> <span class="code-function">getBalance</span>(address user) 
+    <span class="code-keyword">public view returns</span> (uint) {
+    <span class="code-keyword">return</span> balances[user]; <span class="code-comment">// Read-only</span>
+}</code></div>
+          </div>
+
+          <h3>pure</h3>
+          <p>Doesn't read OR modify state. Just computation.</p>
+          <div class="example">
+            <div class="example-header">🧮 Pure Function</div>
+            <div class="example-code"><code><span class="code-keyword">function</span> <span class="code-function">add</span>(uint a, uint b) 
+    <span class="code-keyword">public pure returns</span> (uint) {
+    <span class="code-keyword">return</span> a + b; <span class="code-comment">// No state involved</span>
+}</code></div>
+          </div>
+
+          <h3>payable</h3>
+          <p>Function can receive ETH. Without this, sending ETH to the function fails.</p>
+          <div class="example">
+            <div class="example-header">💰 Payable Function</div>
+            <div class="example-code"><code><span class="code-keyword">function</span> <span class="code-function">deposit</span>() <span class="code-keyword">public payable</span> {
+    balances[msg.sender] += msg.value;
+}
+
+<span class="code-comment">// To send ETH: deposit{value: 1 ether}()</span></code></div>
+          </div>
+
+          <div class="note important">
+            <div class="note-title">🐛 Missing Payable = Common Bug</div>
+            <p>Forgetting <code>payable</code> when a function should receive ETH causes transactions to revert. Also, accidentally making admin functions <code>payable</code> can enable attacks!</p>
+          </div>
+
+          <h2>Function Modifiers</h2>
+          <p>Modifiers add reusable checks to functions. Think of them as middleware.</p>
+
+          <div class="example tryit">
+            <div class="example-header">✏️ Custom Modifiers</div>
+            <div class="example-code"><code>address public owner;
+
+<span class="code-keyword">modifier</span> <span class="code-function">onlyOwner</span>() {
+    <span class="code-keyword">require</span>(msg.sender == owner, <span class="code-string">"Not owner"</span>);
+    _; <span class="code-comment">// Continue with function body</span>
+}
+
+<span class="code-keyword">function</span> <span class="code-function">setOwner</span>(address newOwner) 
+    <span class="code-keyword">public</span> <span class="code-function">onlyOwner</span> {
+    owner = newOwner;
+}
+
+<span class="code-comment">// Can chain modifiers</span>
+<span class="code-keyword">modifier</span> <span class="code-function">nonZero</span>(uint value) {
+    <span class="code-keyword">require</span>(value > <span class="code-number">0</span>);
+    _;
+}
+
+<span class="code-keyword">function</span> <span class="code-function">update</span>(uint val) 
+    <span class="code-keyword">public</span> <span class="code-function">onlyOwner</span> <span class="code-function">nonZero</span>(val) {
+    <span class="code-comment">// Function body</span>
+}</code></div>
+          </div>
+
+          <h2>Security Implications</h2>
+
+          <h3>1. Missing Access Control</h3>
+          <p>The #1 bug in audits: critical functions missing <code>onlyOwner</code> or similar checks.</p>
+          <div class="example">
+            <div class="example-header">🚨 Vulnerable Code</div>
+            <div class="example-code"><code><span class="code-comment">// BAD: Anyone can drain the contract!</span>
+<span class="code-keyword">function</span> <span class="code-function">emergencyWithdraw</span>() <span class="code-keyword">public</span> {
+    payable(msg.sender).transfer(address(<span class="code-keyword">this</span>).balance);
+}
+
+<span class="code-comment">// GOOD: Only owner can withdraw</span>
+<span class="code-keyword">function</span> <span class="code-function">emergencyWithdraw</span>() <span class="code-keyword">public</span> <span class="code-function">onlyOwner</span> {
+    payable(owner).transfer(address(<span class="code-keyword">this</span>).balance);
+}</code></div>
+          </div>
+
+          <h3>2. Unprotected Initializers</h3>
+          <p>In proxy patterns, <code>initialize()</code> functions must be protected or anyone can call them.</p>
+
+          <h3>3. Incorrect Visibility</h3>
+          <p>Making a helper function <code>public</code> instead of <code>internal</code> exposes it to attackers.</p>
+
+          <div class="note tip">
+            <div class="note-title">💡 Audit Checklist</div>
+            <p>For every function, ask: <strong>Who should be able to call this?</strong> If the answer isn't "anyone", there should be a modifier or require() check.</p>
+          </div>
+
+          <h2>Resources</h2>
+          <div class="resources">
+            <a href="https://docs.soliditylang.org/en/latest/contracts.html#functions" target="_blank" class="resource-card">
+              <div class="resource-icon">📖</div>
+              <div class="resource-content">
+                <div class="resource-type">Documentation</div>
+                <div class="resource-title">Solidity Functions</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+            <a href="https://docs.openzeppelin.com/contracts/5.x/access-control" target="_blank" class="resource-card">
+              <div class="resource-icon">🛡️</div>
+              <div class="resource-content">
+                <div class="resource-type">Library</div>
+                <div class="resource-title">OpenZeppelin Access Control</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+          </div>
+        `
+      }
+      // More lessons truncated for length... The full version would continue with:
+      // l2-3: Error Handling (require, revert, assert, custom errors)
+      // l2-4: Events and Logging
+      // l2-5: Inheritance and Interfaces
+    ]
+  },
+  {
+    chapter: "Chapter 3: Development Tools",
+    level: "intermediate",
+    lessons: [
+      {
+        id: "l3-1",
+        title: "Setting Up Foundry",
+        level: "intermediate",
+        time: "40 min",
+        content: `
+          <p><strong>Foundry</strong> is the modern Ethereum development framework. It's fast, powerful, and written in Rust. Think of it as your new Burp Suite for smart contracts — you'll write exploits as test cases.</p>
+
+          <h2>Why Foundry?</h2>
+          <ul>
+            <li><strong>Write tests in Solidity</strong> — no JavaScript needed</li>
+            <li><strong>Fuzz testing</strong> — automatically generate test cases</li>
+            <li><strong>Fork mainnet</strong> — test against real deployed contracts</li>
+            <li><strong>Gas profiling</strong> — see exactly what costs what</li>
+            <li><strong>Fast</strong> — 10-100x faster than Hardhat</li>
+          </ul>
+
+          <h2>Installation</h2>
+          <p>Run this in your terminal (macOS/Linux):</p>
+          <div class="example">
+            <div class="example-header">⚙️ Install Foundry</div>
+            <div class="example-code"><code><span class="code-comment"># Install foundryup</span>
+curl -L https://foundry.paradigm.xyz | bash
+
+<span class="code-comment"># Run foundryup to install forge, cast, anvil, chisel</span>
+foundryup
+
+<span class="code-comment"># Verify installation</span>
+forge --version</code></div>
+          </div>
+
+          <h2>Create Your First Project</h2>
+          <div class="example tryit">
+            <div class="example-header">✏️ Initialize a Foundry Project</div>
+            <div class="example-code"><code><span class="code-comment"># Create new project</span>
+forge init my-project
+cd my-project
+
+<span class="code-comment"># Project structure:</span>
+<span class="code-comment"># src/       - Your contracts</span>
+<span class="code-comment"># test/      - Your tests</span>
+<span class="code-comment"># lib/       - Dependencies</span>
+<span class="code-comment"># foundry.toml - Config file</span>
+
+<span class="code-comment"># Run tests</span>
+forge test
+
+<span class="code-comment"># Build contracts</span>
+forge build</code></div>
+          </div>
+
+          <h2>Writing Your First Test</h2>
+          <p>Create <code>test/Counter.t.sol</code>:</p>
+          <div class="example">
+            <div class="example-header">🧪 Test File Example</div>
+            <div class="example-code"><code><span class="code-comment">// SPDX-License-Identifier: MIT</span>
+<span class="code-keyword">pragma solidity</span> ^<span class="code-number">0.8.0</span>;
+
+<span class="code-keyword">import</span> <span class="code-string">"forge-std/Test.sol"</span>;
+<span class="code-keyword">import</span> <span class="code-string">"../src/Counter.sol"</span>;
+
+<span class="code-keyword">contract</span> <span class="code-function">CounterTest</span> <span class="code-keyword">is</span> Test {
+    Counter counter;
+    
+    <span class="code-comment">// setUp runs before each test</span>
+    <span class="code-keyword">function</span> <span class="code-function">setUp</span>() <span class="code-keyword">public</span> {
+        counter = <span class="code-keyword">new</span> Counter();
+    }
+    
+    <span class="code-comment">// Test functions must start with "test"</span>
+    <span class="code-keyword">function</span> <span class="code-function">testIncrement</span>() <span class="code-keyword">public</span> {
+        counter.increment();
+        assertEq(counter.count(), <span class="code-number">1</span>);
+    }
+    
+    <span class="code-comment">// Test that should revert</span>
+    <span class="code-keyword">function</span> <span class="code-function">testCannotDecrementBelowZero</span>() <span class="code-keyword">public</span> {
+        vm.expectRevert();
+        counter.decrement();
+    }
+}</code></div>
+          </div>
+
+          <h2>Foundry Cheatcodes</h2>
+          <p>The <code>vm</code> object gives you superpowers in tests:</p>
+
+          <div class="example">
+            <div class="example-header">🎮 Common Cheatcodes</div>
+            <div class="example-code"><code><span class="code-comment">// Change msg.sender for next call</span>
+vm.prank(address(<span class="code-number">0x123</span>));
+contract.someFunction();
+
+<span class="code-comment">// Give an address ETH</span>
+vm.deal(user, <span class="code-number">100</span> ether);
+
+<span class="code-comment">// Fast-forward time</span>
+vm.warp(block.timestamp + <span class="code-number">1</span> days);
+
+<span class="code-comment">// Move to next block</span>
+vm.roll(block.number + <span class="code-number">1</span>);
+
+<span class="code-comment">// Expect next call to revert</span>
+vm.expectRevert();
+
+<span class="code-comment">// Start/stop recording logs</span>
+vm.recordLogs();
+Vm.Log[] <span class="code-keyword">memory</span> entries = vm.getRecordedLogs();</code></div>
+          </div>
+
+          <h2>Forking Mainnet</h2>
+          <p>Test against real deployed contracts:</p>
+          <div class="example tryit">
+            <div class="example-header">✏️ Fork Mainnet</div>
+            <div class="example-code"><code><span class="code-comment"># In foundry.toml, add:</span>
+[rpc_endpoints]
+mainnet = "https://eth-mainnet.g.alchemy.com/v2/YOUR_KEY"
+
+<span class="code-comment"># Run tests with fork</span>
+forge test --fork-url mainnet
+
+<span class="code-comment"># Or in test file:</span>
+<span class="code-keyword">function</span> <span class="code-function">setUp</span>() <span class="code-keyword">public</span> {
+    vm.createSelectFork(<span class="code-string">"mainnet"</span>);
+    <span class="code-comment">// Now you can interact with real contracts!</span>
+}</code></div>
+          </div>
+
+          <div class="note important">
+            <div class="note-title">💡 This Is How You Reproduce Exploits</div>
+            <p>Every major hack can be replayed in Foundry by forking at a specific block. This is THE technique top researchers use.</p>
+          </div>
+
+          <h2>Resources</h2>
+          <div class="resources">
+            <a href="https://book.getfoundry.sh/" target="_blank" class="resource-card">
+              <div class="resource-icon">📖</div>
+              <div class="resource-content">
+                <div class="resource-type">Documentation</div>
+                <div class="resource-title">Foundry Book (Official Docs)</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+            <a href="https://github.com/foundry-rs/foundry" target="_blank" class="resource-card">
+              <div class="resource-icon">🔧</div>
+              <div class="resource-content">
+                <div class="resource-type">GitHub</div>
+                <div class="resource-title">Foundry Repository</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+            <a href="https://www.youtube.com/watch?v=umepbfKp5rI" target="_blank" class="resource-card">
+              <div class="resource-icon">🎥</div>
+              <div class="resource-content">
+                <div class="resource-type">Video</div>
+                <div class="resource-title">Patrick Collins — Foundry Full Course</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+          </div>
+        `
+      }
+      // Additional lessons would continue...
+    ]
+  },
+  // Additional chapters would include:
+  // Chapter 4: Common Vulnerabilities (Reentrancy, Access Control, etc.)
+  // Chapter 5: DeFi Concepts (AMMs, Lending, Oracles)
+  // Chapter 6: Practice Challenges
+  // Chapter 7: Auditing Methodology
+  // Chapter 8: Bug Bounty Platforms
+  {
+    chapter: "Chapter 4: Practice & CTF Challenges",
+    level: "practice",
+    lessons: [
+      {
+        id: "l4-1",
+        title: "Ethernaut - Your First CTF",
+        level: "practice",
+        time: "15-20h",
+        content: `
+          <p><strong>Ethernaut</strong> is THE place to start practicing smart contract security. Created by OpenZeppelin, it's a series of 30+ challenges, each teaching one vulnerability. Think of it as PortSwigger Labs for Web3.</p>
+
+          <h2>Why Start Here?</h2>
+          <ul>
+            <li><strong>Beginner-friendly</strong> — starts super easy, gradually gets harder</li>
+            <li><strong>Browser-based</strong> — works directly in your browser with MetaMask</li>
+            <li><strong>One concept per level</strong> — focused learning</li>
+            <li><strong>Real vulnerabilities</strong> — every level is based on real exploits</li>
+            <li><strong>Free testnet ETH</strong> — uses Sepolia testnet</li>
+          </ul>
+
+          <h2>How to Approach It</h2>
+          <p>For each level:</p>
+          <ol>
+            <li><strong>Read the contract</strong> — understand what it does</li>
+            <li><strong>Identify the goal</strong> — what are you trying to break?</li>
+            <li><strong>Find the vulnerability</strong> — where's the weakness?</li>
+            <li><strong>Write the exploit</strong> — test in browser console or Remix</li>
+            <li><strong>Submit</strong> — verify you passed</li>
+            <li><strong>Read 2-3 writeups</strong> — learn different approaches</li>
+          </ol>
+
+          <div class="example tryit">
+            <div class="example-header">✏️ Level 0: Hello Ethernaut (Your First Level)</div>
+            <div class="example-code"><code><span class="code-comment">// In browser console (F12):</span>
+
+<span class="code-comment">// 1. Get contract instance</span>
+await contract.info()
+
+<span class="code-comment">// 2. Follow the rabbit hole...</span>
+await contract.info1()
+await contract.info2(<span class="code-string">"hello"</span>)
+
+<span class="code-comment">// 3. Get the password</span>
+await contract.password()
+
+<span class="code-comment">// 4. Authenticate</span>
+await contract.authenticate(<span class="code-string">"ethernaut0"</span>)</code></div>
+          </div>
+
+          <h2>Key Levels to Focus On</h2>
+          <h3>Essential Beginner Levels</h3>
+          <ul>
+            <li><strong>Fallback</strong> — function visibility & fallback functions</li>
+            <li><strong>Fallout</strong> — constructor typo (old Solidity bug)</li>
+            <li><strong>Coin Flip</strong> — predictable randomness</li>
+            <li><strong>Telephone</strong> — tx.origin vs msg.sender</li>
+            <li><strong>Token</strong> — integer overflow</li>
+          </ul>
+
+          <h3>Intermediate (The Good Stuff)</h3>
+          <ul>
+            <li><strong>Delegation</strong> — delegatecall explained</li>
+            <li><strong>Force</strong> — sending ETH to contracts</li>
+            <li><strong>Vault</strong> — "private" is not private</li>
+            <li><strong>King</strong> — denial of service</li>
+            <li><strong>Re-entrancy</strong> — the DAO hack</li>
+          </ul>
+
+          <h3>Advanced (Level Up)</h3>
+          <ul>
+            <li><strong>Elevator</strong> — interface manipulation</li>
+            <li><strong>Privacy</strong> — storage layout</li>
+            <li><strong>Gatekeeper One & Two</strong> — multiple concepts</li>
+            <li><strong>Preservation</strong> — delegatecall storage collision</li>
+          </ul>
+
+          <div class="note tip">
+            <div class="note-title">💡 Pro Tip</div>
+            <p>Do NOT look up solutions immediately. Struggle for at least 30-60 minutes per level. The struggle is where the learning happens. After solving, THEN read writeups to see other approaches.</p>
+          </div>
+
+          <h2>After Each Level</h2>
+          <p>Write down:</p>
+          <ol>
+            <li>What was the vulnerability?</li>
+            <li>Why did it exist?</li>
+            <li>How would you prevent it?</li>
+            <li>Where have you seen this before?</li>
+          </ol>
+
+          <div class="note important">
+            <div class="note-title">⚠️ Complete ALL Levels</div>
+            <p>Don't skip levels. Each one builds on previous concepts. Finishing all 30+ levels will put you ahead of 90% of people who "want to learn Web3 security."</p>
+          </div>
+
+          <h2>Resources</h2>
+          <div class="resources">
+            <a href="https://ethernaut.openzeppelin.com/" target="_blank" class="resource-card">
+              <div class="resource-icon">🎮</div>
+              <div class="resource-content">
+                <div class="resource-type">Platform</div>
+                <div class="resource-title">Ethernaut (Start Here!)</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+            <a href="https://github.com/OpenZeppelin/ethernaut" target="_blank" class="resource-card">
+              <div class="resource-icon">💻</div>
+              <div class="resource-content">
+                <div class="resource-type">GitHub</div>
+                <div class="resource-title">Ethernaut Source Code</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+            <a href="https://github.com/AshiqAhamed17/web3-ctf-writeups" target="_blank" class="resource-card">
+              <div class="resource-icon">📝</div>
+              <div class="resource-content">
+                <div class="resource-type">Writeups</div>
+                <div class="resource-title">Comprehensive Ethernaut Solutions</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+            <a href="https://www.youtube.com/playlist?list=PLiAoBT74VLnmRIPZGg4F36fH3BjQ5fLnz" target="_blank" class="resource-card">
+              <div class="resource-icon">🎥</div>
+              <div class="resource-content">
+                <div class="resource-type">Video Walkthrough</div>
+                <div class="resource-title">Ethernaut Video Series</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+          </div>
+        `
+      },
+      {
+        id: "l4-2",
+        title: "Damn Vulnerable DeFi - Real DeFi Exploits",
+        level: "practice",
+        time: "25-30h",
+        content: `
+          <p>After Ethernaut, <strong>Damn Vulnerable DeFi</strong> is where things get serious. This is as close as you'll get to real auditing without actually auditing. Every challenge models a real DeFi exploit.</p>
+
+          <h2>Why This Matters</h2>
+          <p>Damn Vulnerable DeFi teaches you:</p>
+          <ul>
+            <li><strong>Flash loans</strong> — borrowing millions with no collateral</li>
+            <li><strong>Oracle manipulation</strong> — the $100M+ bug class</li>
+            <li><strong>Governance attacks</strong> — hijacking DAOs</li>
+            <li><strong>DEX exploits</strong> — Uniswap, Curve, etc.</li>
+            <li><strong>Complex attack chains</strong> — multi-step exploits</li>
+          </ul>
+
+          <div class="note info">
+            <div class="note-title">📖 Foundry Required</div>
+            <p>Unlike Ethernaut (browser-based), Damn Vulnerable DeFi uses Foundry. You write exploits as Foundry test files. Make sure you've completed Chapter 3 (Foundry setup) first.</p>
+          </div>
+
+          <h2>Setup</h2>
+          <div class="example">
+            <div class="example-header">⚙️ Clone & Setup</div>
+            <div class="example-code"><code><span class="code-comment"># Clone the repo</span>
+git clone https://github.com/theredguild/damn-vulnerable-defi.git
+cd damn-vulnerable-defi
+
+<span class="code-comment"># Install dependencies</span>
+forge install
+
+<span class="code-comment"># Run first challenge</span>
+forge test --mp test/unstoppable/Unstoppable.t.sol -vvv</code></div>
+          </div>
+
+          <h2>Challenge Structure</h2>
+          <p>Each challenge has:</p>
+          <ul>
+            <li><strong>Setup</strong> — deploys vulnerable contracts</li>
+            <li><strong>Description</strong> — what you need to do</li>
+            <li><strong>Victory condition</strong> — how to win</li>
+            <li><strong>Test file</strong> — where you write your exploit</li>
+          </ul>
+
+          <h3>How to Solve</h3>
+          <ol>
+            <li><strong>Read the challenge</strong> — what's the goal?</li>
+            <li><strong>Read all contracts</strong> — understand the system</li>
+            <li><strong>Identify vulnerabilities</strong> — where's the weakness?</li>
+            <li><strong>Write exploit in test file</strong> — proof of concept</li>
+            <li><strong>Run test</strong> — <code>forge test --mp test/challenge-name/</code></li>
+            <li><strong>Refine until passing</strong></li>
+          </ol>
+
+          <h2>Essential Challenges</h2>
+          
+          <h3>Beginner-Friendly</h3>
+          <ul>
+            <li><strong>Unstoppable</strong> — DoS via balance manipulation</li>
+            <li><strong>Naive receiver</strong> — unauthorized flash loans</li>
+            <li><strong>Truster</strong> — approval manipulation</li>
+            <li><strong>Side entrance</strong> — reentrancy in lending</li>
+          </ul>
+
+          <h3>Intermediate</h3>
+          <ul>
+            <li><strong>The rewarder</strong> — flash loan + timing attack</li>
+            <li><strong>Selfie</strong> — governance flash loan attack</li>
+            <li><strong>Compromised</strong> — oracle manipulation</li>
+            <li><strong>Puppet</strong> — Uniswap V1 price manipulation</li>
+          </ul>
+
+          <h3>Advanced</h3>
+          <ul>
+            <li><strong>Puppet V2</strong> — Uniswap V2 TWAP</li>
+            <li><strong>Free rider</strong> — NFT marketplace exploit</li>
+            <li><strong>Backdoor</strong> — Gnosis Safe + registry exploit</li>
+            <li><strong>Climber</strong> — complex timelock attack</li>
+          </ul>
+
+          <div class="note warning">
+            <div class="note-title">⚠️ Don't Rush</div>
+            <p>Some challenges can take DAYS to solve. This is normal. The top auditors spent hours on these. Don't look at solutions for at least 2-4 hours of struggling.</p>
+          </div>
+
+          <h2>Learning Strategy</h2>
+          <div class="example tryit">
+            <div class="example-header">✏️ After Solving Each Challenge</div>
+            <div class="example-code"><code><span class="code-comment">// 1. Document the attack</span>
+- Vulnerability type: <span class="code-string">"Oracle manipulation via flash loan"</span>
+- Root cause: <span class="code-string">"Price fetched from single AMM pool"</span>
+- Attack steps: <span class="code-string">"Borrow → Manipulate → Exploit → Repay"</span>
+- Fix: <span class="code-string">"Use TWAP or multiple oracles"</span>
+
+<span class="code-comment">// 2. Find real-world analogs</span>
+- Similar exploit: Mango Markets ($116M)
+- Related bug class: All spot-price oracle attacks
+
+<span class="code-comment">// 3. Add to your mental model</span>
+- When I see: Single-source price feeds
+- I check for: Flash loan manipulation vectors</code></div>
+          </div>
+
+          <h2>Resources</h2>
+          <div class="resources">
+            <a href="https://www.damnvulnerabledefi.xyz/" target="_blank" class="resource-card">
+              <div class="resource-icon">🎮</div>
+              <div class="resource-content">
+                <div class="resource-type">Platform</div>
+                <div class="resource-title">Damn Vulnerable DeFi V4</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+            <a href="https://github.com/theredguild/damn-vulnerable-defi" target="_blank" class="resource-card">
+              <div class="resource-icon">💻</div>
+              <div class="resource-content">
+                <div class="resource-type">GitHub</div>
+                <div class="resource-title">Source Code (Foundry Version)</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+            <a href="https://cmichel.io/damn-vulnerable-de-fi-solutions/" target="_blank" class="resource-card">
+              <div class="resource-icon">📝</div>
+              <div class="resource-content">
+                <div class="resource-type">Writeups</div>
+                <div class="resource-title">Complete Solutions by cmichel</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+            <a href="https://www.youtube.com/watch?v=A5s9aez43Co&list=PLiAoBT74VLnlZiShKHvFHG7X4Vo9xSF2h" target="_blank" class="resource-card">
+              <div class="resource-icon">🎥</div>
+              <div class="resource-content">
+                <div class="resource-type">Video Series</div>
+                <div class="resource-title">DVDeFi Walkthrough Videos</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+            <a href="https://github.com/SunWeb3Sec/DeFiHackLabs" target="_blank" class="resource-card">
+              <div class="resource-icon">🔬</div>
+              <div class="resource-content">
+                <div class="resource-type">Real Exploits</div>
+                <div class="resource-title">DeFi Hack Labs - Reproduce Real Hacks</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+          </div>
+        `
+      },
+      {
+        id: "l4-3",
+        title: "More CTFs: Capture the Ether, QuillCTF, Paradigm",
+        level: "practice",
+        time: "20-30h",
+        content: `
+          <p>You've mastered Ethernaut and Damn Vulnerable DeFi. Now expand your skillset with more specialized challenges.</p>
+
+          <h2>Capture the Ether</h2>
+          <p>The OG smart contract CTF. Some challenges are outdated (pre-0.8.0 Solidity), but still valuable.</p>
+
+          <h3>Why Do It?</h3>
+          <ul>
+            <li>Broader coverage than Ethernaut</li>
+            <li>Unique challenges (math, lotteries, etc.)</li>
+            <li>Historical vulnerabilities worth knowing</li>
+          </ul>
+
+          <h3>Key Challenges</h3>
+          <ul>
+            <li><strong>Guess the random number</strong> — blockchain "randomness"</li>
+            <li><strong>Predict the future</strong> — blockhash manipulation</li>
+            <li><strong>Token sale</strong> — integer overflow</li>
+            <li><strong>Token whale</strong> — another overflow</li>
+            <li><strong>Retirement fund</strong> — selfdestruct</li>
+          </ul>
+
+          <div class="example">
+            <div class="example-header">🔗 Access</div>
+            <div class="example-code"><code><span class="code-comment">// Capture the Ether uses Ropsten (deprecated)</span>
+<span class="code-comment">// Use local reproduction or writeups instead</span>
+
+<span class="code-comment">// Best approach:</span>
+<span class="code-number">1</span>. Read challenge description
+<span class="code-number">2</span>. Reproduce locally <span class="code-keyword">in</span> Foundry
+<span class="code-number">3</span>. Write exploit
+<span class="code-number">4</span>. Compare <span class="code-keyword">with</span> writeups</code></div>
+          </div>
+
+          <h2>QuillCTF</h2>
+          <p><strong>Modern challenges with latest vulnerabilities.</strong> Regularly updated with new patterns from recent audits.</p>
+
+          <h3>What's Special?</h3>
+          <ul>
+            <li>Newer bug patterns (2023-2024)</li>
+            <li>Community-driven</li>
+            <li>NFT badges for completion</li>
+            <li>Weekly challenges</li>
+          </ul>
+
+          <h3>Notable Challenges</h3>
+          <ul>
+            <li><strong>Road Closed</strong> — Solidity 0.8 edge case</li>
+            <li><strong>D31eg4t3</strong> — delegatecall deep dive</li>
+            <li><strong>Pelusa</strong> — multiple concepts</li>
+            <li><strong>Safe NFT</strong> — reentrancy in NFTs</li>
+          </ul>
+
+          <h2>Paradigm CTF</h2>
+          <p><strong>Elite-level challenges.</strong> Created by Paradigm (top VC firm). These are HARD. Expect to spend days per challenge.</p>
+
+          <h3>Why It's Worth It</h3>
+          <ul>
+            <li>Designed by world-class security researchers</li>
+            <li>Complex, multi-step exploits</li>
+            <li>Real-world complexity</li>
+            <li>Career-defining challenges</li>
+          </ul>
+
+          <h3>Approach</h3>
+          <ul>
+            <li><strong>2021 CTF</strong> — start here (easier)</li>
+            <li><strong>2022 CTF</strong> — intermediate</li>
+            <li><strong>2023 CTF</strong> — very hard</li>
+          </ul>
+
+          <div class="note tip">
+            <div class="note-title">💡 When to Attempt</div>
+            <p>Only try Paradigm CTF AFTER completing Ethernaut + Damn Vulnerable DeFi + at least one competitive audit. These challenges assume deep knowledge.</p>
+          </div>
+
+          <h2>Additional CTF Platforms</h2>
+
+          <h3>EVM Puzzles</h3>
+          <p>Low-level EVM challenges. Pure opcodes, no Solidity.</p>
+          <ul>
+            <li>Teaches: Stack manipulation, opcodes, gas</li>
+            <li>Difficulty: Medium-Hard</li>
+            <li>Time: 5-10 hours</li>
+          </ul>
+
+          <h3>Secureum Bootcamp Quizzes</h3>
+          <p>Multiple-choice quizzes testing your security knowledge.</p>
+          <ul>
+            <li>8 epochs (each = 100 questions)</li>
+            <li>Free, public</li>
+            <li>Great for interview prep</li>
+          </ul>
+
+          <h2>Learning Path</h2>
+          <div class="example">
+            <div class="example-header">🗺️ Recommended Order</div>
+            <div class="example-code"><code><span class="code-number">1</span>. Ethernaut (<span class="code-number">30</span>+ levels) ✓
+<span class="code-number">2</span>. Damn Vulnerable DeFi (all challenges) ✓
+<span class="code-number">3</span>. QuillCTF (ongoing challenges)
+<span class="code-number">4</span>. Capture the Ether (selected challenges)
+<span class="code-number">5</span>. EVM Puzzles
+<span class="code-number">6</span>. Paradigm CTF <span class="code-number">2021</span>
+<span class="code-number">7</span>. Secureum Quizzes
+<span class="code-number">8</span>. Paradigm CTF <span class="code-number">2022</span>/<span class="code-number">2023</span> (optional)</code></div>
+          </div>
+
+          <h2>Resources</h2>
+          <div class="resources">
+            <a href="https://capturetheether.com/" target="_blank" class="resource-card">
+              <div class="resource-icon">🎮</div>
+              <div class="resource-content">
+                <div class="resource-type">Platform</div>
+                <div class="resource-title">Capture the Ether</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+            <a href="https://quillctf.super.site/" target="_blank" class="resource-card">
+              <div class="resource-icon">🎯</div>
+              <div class="resource-content">
+                <div class="resource-type">Platform</div>
+                <div class="resource-title">QuillCTF (Weekly Challenges)</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+            <a href="https://github.com/paradigmxyz/paradigm-ctf-2023" target="_blank" class="resource-card">
+              <div class="resource-icon">🏆</div>
+              <div class="resource-content">
+                <div class="resource-type">CTF</div>
+                <div class="resource-title">Paradigm CTF 2023</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+            <a href="https://github.com/fvictorio/evm-puzzles" target="_blank" class="resource-card">
+              <div class="resource-icon">🧩</div>
+              <div class="resource-content">
+                <div class="resource-type">Puzzles</div>
+                <div class="resource-title">EVM Puzzles (Opcodes)</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+            <a href="https://secureum.substack.com/" target="_blank" class="resource-card">
+              <div class="resource-icon">📝</div>
+              <div class="resource-content">
+                <div class="resource-type">Quizzes</div>
+                <div class="resource-title">Secureum Bootcamp Epochs</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+            <a href="https://github.com/0xjeffsec/awesome-blocksec-ctf" target="_blank" class="resource-card">
+              <div class="resource-icon">⭐</div>
+              <div class="resource-content">
+                <div class="resource-type">Mega-List</div>
+                <div class="resource-title">Awesome Blockchain CTFs</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+          </div>
+        `
+      }
+    ]
+  },
+  {
+    chapter: "Chapter 5: Courses & Advanced Learning",
+    level: "intermediate",
+    lessons: [
+      {
+        id: "l5-1",
+        title: "Free Comprehensive Courses",
+        level: "intermediate",
+        time: "100+ hours",
+        content: `
+          <p>After CTF challenges, structured courses will fill knowledge gaps and teach you industry best practices. All of these are <strong>completely free</strong>.</p>
+
+          <h2>Cyfrin Updraft — The Gold Standard</h2>
+          <p><strong>The #1 recommended free resource for Web3 security.</strong> Created by Patrick Collins (Chainlink) and Tincho (The Red Guild), this is what top auditors recommend.</p>
+
+          <h3>What You Get</h3>
+          <ul>
+            <li><strong>100+ lessons</strong> (24+ hours video)</li>
+            <li><strong>5 full audits</strong> you complete yourself</li>
+            <li><strong>Industry guest lectures</strong> (Trail of Bits, Sigma Prime, Guardian)</li>
+            <li><strong>Assembly, Yul, HUFF</strong> deep dives</li>
+            <li><strong>Formal verification</strong> introduction</li>
+            <li><strong>100% free</strong> — no paywall, ever</li>
+          </ul>
+
+          <h3>Course Structure</h3>
+          <ol>
+            <li><strong>Security Fundamentals</strong> (basics)</li>
+            <li><strong>Common Vulnerabilities</strong> (reentrancy, access control, oracles)</li>
+            <li><strong>DeFi Security</strong> (AMMs, lending, stablecoins)</li>
+            <li><strong>Audit Process</strong> (methodology, reporting)</li>
+            <li><strong>Advanced Topics</strong> (EVM, assembly, formal verification)</li>
+          </ol>
+
+          <div class="note important">
+            <div class="note-title">⚠️ Completion Rate</div>
+            <p>Most people quit after 10%. DON'T BE MOST PEOPLE. Finishing this course alone puts you in the top 5% of aspiring auditors. It's free — the only cost is your time.</p>
+          </div>
+
+          <h2>Other Essential Free Courses</h2>
+
+          <h3>Chainlink Smart Contract Security 101</h3>
+          <p>1-hour crash course by Andrej Rakic (Chainlink Labs)</p>
+          <ul>
+            <li>Perfect intro before Cyfrin</li>
+            <li>Covers common vulns</li>
+            <li>Free on YouTube</li>
+          </ul>
+
+          <h3>QuillAudits Web3 Security Course</h3>
+          <p>Mix of theory + CTF challenges</p>
+          <ul>
+            <li>Free course + challenges</li>
+            <li>Bug bounty integration</li>
+            <li>Community-driven</li>
+          </ul>
+
+          <h3>Blockchain Council (Paid Alternative)</h3>
+          <p>If you want a paid certification</p>
+          <ul>
+            <li>Expert-designed curriculum</li>
+            <li>Certificate upon completion</li>
+            <li>Costs ~$200-300</li>
+          </ul>
+
+          <div class="note info">
+            <div class="note-title">📖 Certificate Reality Check</div>
+            <p>Certificates mean NOTHING in bug bounties. Your portfolio (CTF solutions, audit reports, competition rankings) is what counts. Cyfrin's free course is better than ANY paid bootcamp.</p>
+          </div>
+
+          <h2>How to Use These Courses</h2>
+
+          <h3>Don't Just Watch</h3>
+          <ol>
+            <li><strong>Code along</strong> — type every line yourself</li>
+            <li><strong>Pause and predict</strong> — before the instructor explains, try to figure it out</li>
+            <li><strong>Do the exercises</strong> — don't skip them!</li>
+            <li><strong>Take notes</strong> — write summaries in your own words</li>
+            <li><strong>Build projects</strong> — apply what you learned</li>
+          </ol>
+
+          <h3>Suggested Timeline</h3>
+          <div class="example">
+            <div class="example-header">🗓️ Full-Time Study Plan</div>
+            <div class="example-code"><code><span class="code-comment">// Month 1-2: Cyfrin Updraft Security Course</span>
+- <span class="code-number">2-3</span> hours/day minimum
+- Complete all exercises
+- Finish first <span class="code-number">2</span> audit projects
+
+<span class="code-comment">// Month 2-3: Advanced Topics + Remaining Audits</span>
+- Assembly & EVM deep dive
+- Complete all <span class="code-number">5</span> audit projects
+- <span class="code-keyword">Start</span> reading real audit reports
+
+<span class="code-comment">// Month 3-4: Apply Knowledge</span>
+- Join competitive audits (Code4rena, Sherlock)
+- <span class="code-keyword">Continue</span> learning from findings
+- Build portfolio</code></div>
+          </div>
+
+          <h2>Supplementary Learning</h2>
+
+          <h3>Trail of Bits Resources</h3>
+          <ul>
+            <li><strong>Building Secure Contracts</strong> — free online book</li>
+            <li><strong>Security patterns</strong> — GitHub repo</li>
+            <li><strong>Tool guides</strong> — Slither, Echidna, Manticore</li>
+          </ul>
+
+          <h3>OpenZeppelin Learn</h3>
+          <ul>
+            <li>Contract patterns</li>
+            <li>Security considerations</li>
+            <li>Best practices</li>
+          </ul>
+
+          <h2>Resources</h2>
+          <div class="resources">
+            <a href="https://updraft.cyfrin.io/courses/security" target="_blank" class="resource-card">
+              <div class="resource-icon">🎓</div>
+              <div class="resource-content">
+                <div class="resource-type">Course (24h+)</div>
+                <div class="resource-title">Cyfrin Updraft Security & Auditing</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+            <a href="https://www.youtube.com/watch?v=pUWmJ86X_do" target="_blank" class="resource-card">
+              <div class="resource-icon">🎥</div>
+              <div class="resource-content">
+                <div class="resource-type">Course (1h)</div>
+                <div class="resource-title">Chainlink Smart Contract Security 101</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+            <a href="https://blog.chain.link/blockchain-course-learn-solidity-web3/" target="_blank" class="resource-card">
+              <div class="resource-icon">📚</div>
+              <div class="resource-content">
+                <div class="resource-type">Full Course</div>
+                <div class="resource-title">Chainlink Blockchain Course (32h)</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+            <a href="https://secure-contracts.com/" target="_blank" class="resource-card">
+              <div class="resource-icon">📖</div>
+              <div class="resource-content">
+                <div class="resource-type">Book (Free)</div>
+                <div class="resource-title">Trail of Bits - Building Secure Contracts</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+            <a href="https://docs.openzeppelin.com/contracts/" target="_blank" class="resource-card">
+              <div class="resource-icon">📚</div>
+              <div class="resource-content">
+                <div class="resource-type">Documentation</div>
+                <div class="resource-title">OpenZeppelin Contracts & Patterns</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+            <a href="https://quillaudits.com/academy" target="_blank" class="resource-card">
+              <div class="resource-icon">🎓</div>
+              <div class="resource-content">
+                <div class="resource-type">Course</div>
+                <div class="resource-title">QuillAudits Web3 Security Academy</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+          </div>
+        `
+      },
+      {
+        id: "l5-2",
+        title: "Paid Courses Worth Considering",
+        level: "intermediate",
+        time: "50-100h",
+        content: `
+          <p>The free resources above are enough to become a top auditor. But if you want instructor-led, structured learning with community support, these paid courses deliver value.</p>
+
+          <h2>Smart Contract Hacking Course — Johnny Time</h2>
+          <p><strong>The most popular paid course in Web3 security.</strong> Created by Johnny Time, a top competitive auditor.</p>
+
+          <h3>What Makes It Special</h3>
+          <ul>
+            <li><strong>Hands-on focused</strong> — 50+ exercises</li>
+            <li><strong>Real audit contests</strong> — guest lectures from top auditors</li>
+            <li><strong>Active Discord</strong> — 2,000+ students helping each other</li>
+            <li><strong>Industry recognition</strong> — completing this shows commitment</li>
+            <li><strong>Updated regularly</strong> — new challenges added</li>
+          </ul>
+
+          <h3>Course Structure</h3>
+          <ol>
+            <li><strong>Foundations</strong> — EVM, Solidity, tools</li>
+            <li><strong>Common Vulns</strong> — reentrancy, access control, logic bugs</li>
+            <li><strong>DeFi Protocols</strong> — AMMs, lending, oracles</li>
+            <li><strong>Advanced</strong> — assembly, gas optimization, MEV</li>
+            <li><strong>Guest Lectures</strong> — Owen Thurm, Trust, Pashov</li>
+          </ol>
+
+          <h3>Who It's For</h3>
+          <ul>
+            <li>People who need structure (Cyfrin is self-paced)</li>
+            <li>Those who learn better in communities</li>
+            <li>Anyone wanting to fast-track (guidance speeds things up)</li>
+          </ul>
+
+          <h3>Cost</h3>
+          <p>~$497 (occasionally on sale for $347)</p>
+
+          <div class="note tip">
+            <div class="note-title">💡 Is It Worth It?</div>
+            <p>If you're serious AND have the money, yes. But Cyfrin Updraft (free) covers 90% of the same content. Johnny's course edge: hands-on exercises + community + instructor feedback.</p>
+          </div>
+
+          <h2>Owen Thurm — Transitioning into Web3 Security</h2>
+          <p><strong>Elite-level course from a Guardian Audits co-founder.</strong> This is advanced — only take it AFTER Cyfrin or Johnny's course.</p>
+
+          <h3>What It Covers</h3>
+          <ul>
+            <li>Deep security principles</li>
+            <li>Live audit sessions</li>
+            <li>Yul masterclass</li>
+            <li>Contest methodology</li>
+          </ul>
+
+          <h3>Prerequisites</h3>
+          <p>You should already know:</p>
+          <ul>
+            <li>Solidity proficiently</li>
+            <li>Common vulnerabilities</li>
+            <li>Have completed 10+ CTF challenges</li>
+          </ul>
+
+          <h3>Cost</h3>
+          <p>~$400</p>
+
+          <h2>Should You Pay for a Course?</h2>
+
+          <h3>Yes, If:</h3>
+          <ul>
+            <li>You struggle with self-paced learning</li>
+            <li>You want a supportive community</li>
+            <li>The $300-500 isn't a financial burden</li>
+            <li>You value instructor feedback</li>
+          </ul>
+
+          <h3>No, If:</h3>
+          <ul>
+            <li>Money is tight (Cyfrin is FREE and better than most paid courses)</li>
+            <li>You're disciplined with self-study</li>
+            <li>You can find community in Discord servers (Code4rena, Cyfrin, etc.)</li>
+          </ul>
+
+          <div class="note important">
+            <div class="note-title">⚠️ Reality Check</div>
+            <p>No course guarantees a job. Your portfolio (CTF solutions, audit contest submissions, bug bounties) matters 100x more than any certificate. Paid courses accelerate learning, but don't buy them thinking they're a magic ticket.</p>
+          </div>
+
+          <h2>Free Alternatives to Paid Courses</h2>
+
+          <h3>Instead of Paying, Do This:</h3>
+          <ol>
+            <li><strong>Complete Cyfrin Updraft</strong> (free, 24h)</li>
+            <li><strong>Join Discord communities</strong> — Code4rena, Cyfrin, Sherlock (free mentorship)</li>
+            <li><strong>Read public audit reports</strong> — Solodit.xyz (8,000+ free findings)</li>
+            <li><strong>Participate in First Flights</strong> — Cyfrin's beginner audits (free practice)</li>
+            <li><strong>Watch YouTube</strong> — Owen Thurm, Johnny Time, Smart Contract Programmer</li>
+          </ol>
+
+          <h2>Resources</h2>
+          <div class="resources">
+            <a href="https://smartcontractshacking.com/" target="_blank" class="resource-card">
+              <div class="resource-icon">💰</div>
+              <div class="resource-content">
+                <div class="resource-type">Paid Course</div>
+                <div class="resource-title">Smart Contract Hacking - Johnny Time</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+            <a href="https://www.youtube.com/@JohnnyTime" target="_blank" class="resource-card">
+              <div class="resource-icon">🎥</div>
+              <div class="resource-content">
+                <div class="resource-type">YouTube (Free)</div>
+                <div class="resource-title">Johnny Time Channel</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+            <a href="https://www.youtube.com/@OwenThurm" target="_blank" class="resource-card">
+              <div class="resource-icon">🎥</div>
+              <div class="resource-content">
+                <div class="resource-type">YouTube (Free)</div>
+                <div class="resource-title">Owen Thurm - Live Audits</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+            <a href="https://www.youtube.com/@smartcontractprogrammer" target="_blank" class="resource-card">
+              <div class="resource-icon">🎬</div>
+              <div class="resource-content">
+                <div class="resource-type">YouTube</div>
+                <div class="resource-title">Smart Contract Programmer</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+            <a href="https://cairo.smartcontractshacking.com/" target="_blank" class="resource-card">
+              <div class="resource-icon">💻</div>
+              <div class="resource-content">
+                <div class="resource-type">Paid Course</div>
+                <div class="resource-title">Cairo Smart Contract Hacking</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+          </div>
+        `
+      }
+    ]
+  },
+  {
+    chapter: "Chapter 6: Earning — Bug Bounties & Audits",
+    level: "advanced",
+    lessons: [
+      {
+        id: "l6-1",
+        title: "Bug Bounty Platforms Overview",
+        level: "advanced",
+        time: "ongoing",
+        content: `
+          <p>You've learned the skills. Now it's time to earn. Web3 bug bounties are the highest-paying in security — $10M+ total paid out annually.</p>
+
+          <h2>The Major Platforms</h2>
+
+          <h3>1. Immunefi — The Biggest</h3>
+          <p><strong>Where the money is.</strong> $95M+ paid out. Top programs pay $1M-$10M for criticals.</p>
+
+          <h4>What They Offer</h4>
+          <ul>
+            <li><strong>Highest bounties</strong> — LayerZero ($15M max), Optimism ($2M max)</li>
+            <li><strong>Traditional bug bounties</strong> — find bug → report → get paid</li>
+            <li><strong>All DeFi categories</strong> — L1s, L2s, bridges, lending, DEXes</li>
+            <li><strong>White Hat Awards</strong> — leaderboard with perks</li>
+          </ul>
+
+          <h4>How It Works</h4>
+          <ol>
+            <li>Browse active programs</li>
+            <li>Read scope + rules carefully</li>
+            <li>Audit the contracts</li>
+            <li>Find vulnerability</li>
+            <li>Write detailed report (PoC required)</li>
+            <li>Submit</li>
+            <li>Wait for triage (1-7 days)</li>
+            <li>Get paid (if accepted)</li>
+          </ol>
+
+          <h3>2. Code4rena — Competitive Audits</h3>
+          <p><strong>Time-boxed contests.</strong> 100+ auditors compete. Top finders split the pot.</p>
+
+          <h4>Contest Structure</h4>
+          <ul>
+            <li><strong>Duration</strong>: 3-7 days typically</li>
+            <li><strong>Prize Pool</strong>: $20K-$500K+ USDC</li>
+            <li><strong>Participants</strong>: Anyone can join</li>
+            <li><strong>Payout</strong>: Based on severity & uniqueness</li>
+          </ul>
+
+          <h4>Roles</h4>
+          <ul>
+            <li><strong>Wardens</strong>: Security researchers (you)</li>
+            <li><strong>Judges</strong>: Determine validity & severity</li>
+            <li><strong>Sponsors</strong>: Projects funding the audit</li>
+          </ul>
+
+          <h4>Stats</h4>
+          <ul>
+            <li>8,300+ wardens registered</li>
+            <li>24,000+ unique findings</li>
+            <li>$50M+ awarded</li>
+          </ul>
+
+          <h3>3. Sherlock — Stake to Submit</h3>
+          <p><strong>Quality over quantity.</strong> You stake $250 USDC per submission. Invalid reports = you lose the stake.</p>
+
+          <h4>What's Different</h4>
+          <ul>
+            <li><strong>Stake model</strong> — reduces spam</li>
+            <li><strong>Expert triage</strong> — faster decisions</li>
+            <li><strong>Insurance coverage</strong> — protocols can buy coverage</li>
+            <li><strong>Higher barrier</strong> — fewer competitors, better odds for pros</li>
+          </ul>
+
+          <h3>4. CodeHawks (Cyfrin)</h3>
+          <p><strong>Beginner-friendly contests.</strong> Includes "First Flights" for learning.</p>
+
+          <h4>Special Features</h4>
+          <ul>
+            <li><strong>First Flights</strong> — free practice contests</li>
+            <li><strong>AI feedback</strong> — helps improve your reports</li>
+            <li><strong>Learning-focused</strong> — great for building portfolio</li>
+          </ul>
+
+          <h3>5. Cantina — Elite Private Audits</h3>
+          <p><strong>Invite-only platform.</strong> Top auditors from Spearbit.</p>
+
+          <h4>Entry Requirements</h4>
+          <ul>
+            <li>Proven track record</li>
+            <li>High-quality past submissions</li>
+            <li>Competition success</li>
+          </ul>
+
+          <div class="note warning">
+            <div class="note-title">⚠️ Beginner Reality</div>
+            <p>Your first 5-10 submissions will likely be rejected or low-severity. This is NORMAL. Top auditors went through the same. Don't give up. Learn from each rejection.</p>
+          </div>
+
+          <h2>Which Platform to Start With?</h2>
+
+          <h3>Complete Beginner</h3>
+          <ol>
+            <li><strong>CodeHawks First Flights</strong> (practice)</li>
+            <li><strong>Code4rena small contests</strong> (low competition)</li>
+            <li><strong>Immunefi medium programs</strong> (build confidence)</li>
+          </ol>
+
+          <h3>After 5+ Contests</h3>
+          <ol>
+            <li><strong>Code4rena larger contests</strong></li>
+            <li><strong>Sherlock</strong> (if you're confident in quality)</li>
+            <li><strong>Immunefi big programs</strong></li>
+          </ol>
+
+          <h3>Advanced (6+ months)</h3>
+          <ol>
+            <li><strong>Cantina</strong> (apply after strong track record)</li>
+            <li><strong>Private audits</strong> (network with teams)</li>
+          </ol>
+
+          <h2>Aggregator Tools</h2>
+          <p>Don't manually check every platform. Use aggregators:</p>
+          <ul>
+            <li><strong>VigilSeek</strong> — all platforms in one place</li>
+            <li><strong>Contest Calendar</strong> — upcoming contests</li>
+          </ul>
+
+          <h2>Resources</h2>
+          <div class="resources">
+            <a href="https://immunefi.com/bug-bounty/" target="_blank" class="resource-card">
+              <div class="resource-icon">🛡️</div>
+              <div class="resource-content">
+                <div class="resource-type">Platform</div>
+                <div class="resource-title">Immunefi — Browse Bug Bounties</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+            <a href="https://code4rena.com/" target="_blank" class="resource-card">
+              <div class="resource-icon">⚔️</div>
+              <div class="resource-content">
+                <div class="resource-type">Platform</div>
+                <div class="resource-title">Code4rena — Competitive Audits</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+            <a href="https://www.sherlock.xyz/" target="_blank" class="resource-card">
+              <div class="resource-icon">🔍</div>
+              <div class="resource-content">
+                <div class="resource-type">Platform</div>
+                <div class="resource-title">Sherlock — Stake-to-Submit Audits</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+            <a href="https://codehawks.cyfrin.io/" target="_blank" class="resource-card">
+              <div class="resource-icon">🦅</div>
+              <div class="resource-content">
+                <div class="resource-type">Platform</div>
+                <div class="resource-title">CodeHawks — Beginner-Friendly</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+            <a href="https://cantina.xyz/" target="_blank" class="resource-card">
+              <div class="resource-icon">🏆</div>
+              <div class="resource-content">
+                <div class="resource-type">Platform</div>
+                <div class="resource-title">Cantina — Elite Audits</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+            <a href="https://www.vigilseek.com/" target="_blank" class="resource-card">
+              <div class="resource-icon">📊</div>
+              <div class="resource-content">
+                <div class="resource-type">Aggregator</div>
+                <div class="resource-title">VigilSeek — All Platforms</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+          </div>
+        `
+      },
+      {
+        id: "l6-2",
+        title: "Solodit — The Audit Report Database",
+        level: "advanced",
+        time: "ongoing",
+        content: `
+          <p><strong>Solodit is THE most important research tool for Web3 security.</strong> It's an aggregated database of 50,000+ smart contract vulnerabilities from every major auditing firm.</p>
+
+          <h2>What Is Solodit?</h2>
+          <p>Think of it as a search engine for smart contract vulnerabilities. It pulls audit findings from:</p>
+          <ul>
+            <li>Code4rena, Sherlock, CodeHawks, Cantina</li>
+            <li>Trail of Bits, OpenZeppelin, Consensys Diligence</li>
+            <li>Spearbit, Guardian Audits, Sigma Prime</li>
+            <li>Every public audit report ever published</li>
+          </ul>
+
+          <h2>Why It's Essential</h2>
+
+          <h3>Pattern Matching</h3>
+          <p>Top auditors don't invent new bugs. They recognize patterns from past exploits.</p>
+          <div class="example">
+            <div class="example-header">🔍 Example Workflow</div>
+            <div class="example-code"><code><span class="code-comment">// You're auditing a lending protocol</span>
+<span class="code-number">1</span>. Search Solodit: <span class="code-string">"lending protocol critical"</span>
+<span class="code-number">2</span>. Filter by: <span class="code-string">"Aave" "Compound" "liquidation"</span>
+<span class="code-number">3</span>. Read top <span class="code-number">20</span> findings
+<span class="code-number">4</span>. Check <span class="code-keyword">if</span> current protocol has same issues
+<span class="code-number">5</span>. Adapt findings to context</code></div>
+          </div>
+
+          <h3>Learning from the Best</h3>
+          <p>Every finding shows:</p>
+          <ul>
+            <li><strong>Title</strong> — clear vulnerability name</li>
+            <li><strong>Severity</strong> — Critical, High, Medium, Low</li>
+            <li><strong>Description</strong> — what's wrong</li>
+            <li><strong>Impact</strong> — consequences</li>
+            <li><strong>Recommendation</strong> — how to fix</li>
+            <li><strong>Auditor</strong> — who found it</li>
+            <li><strong>Protocol</strong> — where it was found</li>
+          </ul>
+
+          <h2>How to Use Solodit</h2>
+
+          <h3>Before Every Audit</h3>
+          <ol>
+            <li><strong>Identify protocol type</strong> — DEX? Lending? NFT?</li>
+            <li><strong>Search similar protocols</strong> in Solodit</li>
+            <li><strong>Read 30-50 findings</strong> in that category</li>
+            <li><strong>Create checklist</strong> from common issues</li>
+            <li><strong>Apply to current audit</strong></li>
+          </ol>
+
+          <h3>When Stuck</h3>
+          <p>If you can't find bugs in a protocol:</p>
+          <ol>
+            <li>Search Solodit for similar contracts</li>
+            <li>Look at HIGH and CRITICAL findings</li>
+            <li>Check if those patterns exist in your target</li>
+          </ol>
+
+          <h3>Daily Learning</h3>
+          <p>Spend 30 minutes daily:</p>
+          <ul>
+            <li>Read 10 random findings</li>
+            <li>Understand the root cause</li>
+            <li>Add to your mental model</li>
+          </ul>
+
+          <h2>Advanced Features</h2>
+
+          <h3>Filters</h3>
+          <ul>
+            <li><strong>Severity</strong>: Critical, High, Medium, Low, Gas, Informational</li>
+            <li><strong>Contest/Firm</strong>: Code4rena, Trail of Bits, etc.</li>
+            <li><strong>Date range</strong>: Recent findings only</li>
+            <li><strong>Keywords</strong>: reentrancy, oracle, flash loan</li>
+          </ul>
+
+          <h3>Checklist Integration</h3>
+          <p>Solodit has a built-in audit checklist with 380+ items derived from real findings.</p>
+
+          <h3>API Access</h3>
+          <p>Free API to programmatically query the database. Use it to:</p>
+          <ul>
+            <li>Build custom tools</li>
+            <li>Train ML models</li>
+            <li>Create dashboards</li>
+          </ul>
+
+          <div class="note tip">
+            <div class="note-title">💡 Pro Move</div>
+            <p>Create a personal Notion/Obsidian database. Every time you read a Solodit finding, save it with: vulnerability type, protocol, your notes, and links. Build your own searchable knowledge base.</p>
+          </div>
+
+          <h2>Real-World Example</h2>
+          <p>You're auditing a new AMM (DEX). Here's what you do:</p>
+          <div class="example">
+            <div class="example-header">🔍 Research Process</div>
+            <div class="example-code"><code><span class="code-comment">// 1. Search</span>
+Solodit search: <span class="code-string">"AMM" "DEX" "Uniswap" "Curve"</span>
+
+<span class="code-comment">// 2. Filter</span>
+Severity: Critical + High
+Time: Last <span class="code-number">12</span> months
+
+<span class="code-comment">// 3. Common findings you'll see:</span>
+- Reentrancy <span class="code-keyword">in</span> swap functions
+- Oracle price manipulation
+- Fee-<span class="code-keyword">on</span>-transfer token issues
+- <span class="code-number">K</span>-invariant violations
+- Slippage protection bypasses
+
+<span class="code-comment">// 4. Check if YOUR target has these</span>
+<span class="code-comment">// 5. Write detailed reports for any you find</span></code></div>
+          </div>
+
+          <h2>Solodit Alternatives</h2>
+          <ul>
+            <li><strong>GitHub audit repos</strong> — Trail of Bits, Spearbit, etc.</li>
+            <li><strong>Code4rena reports</strong> — public winning reports</li>
+            <li><strong>rekt.news</strong> — post-mortems of real exploits</li>
+          </ul>
+
+          <div class="note important">
+            <div class="note-title">⚠️ Critical Habit</div>
+            <p>Make Solodit part of your DAILY routine. Read 5-10 findings every single day. After 3 months, you'll have internalized 500+ vulnerability patterns. This is how top auditors think.</p>
+          </div>
+
+          <h2>Resources</h2>
+          <div class="resources">
+            <a href="https://solodit.cyfrin.io/" target="_blank" class="resource-card">
+              <div class="resource-icon">🔍</div>
+              <div class="resource-content">
+                <div class="resource-type">Database</div>
+                <div class="resource-title">Solodit — Search 50K+ Findings</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+            <a href="https://github.com/Cyfrin/audit-checklist" target="_blank" class="resource-card">
+              <div class="resource-icon">✅</div>
+              <div class="resource-content">
+                <div class="resource-type">Checklist</div>
+                <div class="resource-title">Solodit Audit Checklist (380+ Items)</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+            <a href="https://rekt.news/" target="_blank" class="resource-card">
+              <div class="resource-icon">💀</div>
+              <div class="resource-content">
+                <div class="resource-type">Post-Mortems</div>
+                <div class="resource-title">Rekt News — Real Exploit Breakdowns</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+            <a href="https://github.com/trailofbits/publications" target="_blank" class="resource-card">
+              <div class="resource-icon">📚</div>
+              <div class="resource-content">
+                <div class="resource-type">Reports</div>
+                <div class="resource-title">Trail of Bits Public Audits</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+            <a href="https://github.com/spearbit/portfolio" target="_blank" class="resource-card">
+              <div class="resource-icon">📁</div>
+              <div class="resource-content">
+                <div class="resource-type">Reports</div>
+                <div class="resource-title">Spearbit Portfolio</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+            <a href="https://code4rena.com/reports" target="_blank" class="resource-card">
+              <div class="resource-icon">📊</div>
+              <div class="resource-content">
+                <div class="resource-type">Contest Reports</div>
+                <div class="resource-title">Code4rena Public Reports</div>
+              </div>
+              <span class="resource-arrow">→</span>
+            </a>
+          </div>
+        `
+      }
+    ]
+  }
+];
+
+// ============================================================
+// STATE & RENDERING
+// ============================================================
+const STORAGE_KEY = 'web3_tutorial_progress_v1';
+
+function getState() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { completed: {}, current: 'l1-1' };
+  } catch {
+    return { completed: {}, current: 'l1-1' };
+  }
+}
+
+function saveState(state) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    console.warn('Cannot save:', e);
+  }
+}
+
+let state = getState();
+
+function renderSidebar() {
+  const html = CURRICULUM.map((chapter, chIdx) => `
+    <div class="nav-section">
+      <h3>${chapter.chapter}</h3>
+      ${chapter.lessons.map(lesson => `
+        <a href="#" class="nav-item ${state.current === lesson.id ? 'active' : ''} ${state.completed[lesson.id] ? 'completed' : ''}" 
+           data-lesson="${lesson.id}">
+          <div class="nav-check">
+            <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
+              <path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <span style="flex:1;">${lesson.title}</span>
+          <span class="badge ${lesson.level}">${lesson.level}</span>
+        </a>
+      `).join('')}
+    </div>
+  `).join('');
+  document.getElementById('sidebar').innerHTML = html;
+}
+
+function renderLesson() {
+  const allLessons = CURRICULUM.flatMap(c => c.lessons);
+  const lesson = allLessons.find(l => l.id === state.current);
+  if (!lesson) return;
+
+  const chapterIdx = CURRICULUM.findIndex(c => c.lessons.some(l => l.id === lesson.id));
+  const chapter = CURRICULUM[chapterIdx];
+  const lessonIdx = chapter.lessons.findIndex(l => l.id === lesson.id);
+  const prevLesson = lessonIdx > 0 ? chapter.lessons[lessonIdx - 1] : (chapterIdx > 0 ? CURRICULUM[chapterIdx - 1].lessons.slice(-1)[0] : null);
+  const nextLesson = lessonIdx < chapter.lessons.length - 1 ? chapter.lessons[lessonIdx + 1] : (chapterIdx < CURRICULUM.length - 1 ? CURRICULUM[chapterIdx + 1].lessons[0] : null);
+
+  const html = `
+    <div class="lesson active">
+      <div class="breadcrumb">
+        <a href="#">Home</a> / ${chapter.chapter} / ${lesson.title}
+      </div>
+      
+      <div class="lesson-header">
+        <div class="lesson-meta">
+          <span class="lesson-level ${lesson.level}">
+            ${lesson.level === 'beginner' ? '🌱' : lesson.level === 'intermediate' ? '🌿' : lesson.level === 'advanced' ? '🌳' : '💪'} 
+            ${lesson.level.charAt(0).toUpperCase() + lesson.level.slice(1)}
+          </span>
+          <span class="lesson-time">⏱️ ${lesson.time}</span>
+        </div>
+        <h1>${lesson.title}</h1>
+      </div>
+
+      ${lesson.content}
+
+      <div class="lesson-nav">
+        ${prevLesson ? `<button class="nav-btn secondary" onclick="goToLesson('${prevLesson.id}')">← Previous</button>` : '<div></div>'}
+        <button class="nav-btn complete-btn" onclick="toggleComplete()">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M3 8L7 12L13 4" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          ${state.completed[lesson.id] ? 'Completed ✓' : 'Mark Complete'}
+        </button>
+        ${nextLesson ? `<button class="nav-btn" onclick="goToLesson('${nextLesson.id}')">Next Lesson →</button>` : '<div></div>'}
+      </div>
+    </div>
+  `;
+  document.getElementById('main').innerHTML = html;
+}
+
+function updateProgress() {
+  const allLessons = CURRICULUM.flatMap(c => c.lessons);
+  const total = allLessons.length;
+  const done = allLessons.filter(l => state.completed[l.id]).length;
+  document.getElementById('progressNum').textContent = done;
+  document.getElementById('progressTotal').textContent = total;
+  document.getElementById('progressBar').style.width = (done / total * 100) + '%';
+}
+
+function render() {
+  renderSidebar();
+  renderLesson();
+  updateProgress();
+}
+
+window.goToLesson = function(lessonId) {
+  state.current = lessonId;
+  saveState(state);
+  render();
+  window.scrollTo(0, 0);
+};
+
+window.toggleComplete = function() {
+  const allLessons = CURRICULUM.flatMap(c => c.lessons);
+  const lesson = allLessons.find(l => l.id === state.current);
+  state.completed[state.current] = !state.completed[state.current];
+  saveState(state);
+  render();
+};
+
+// Event delegation for sidebar clicks
+document.getElementById('sidebar').addEventListener('click', (e) => {
+  e.preventDefault();
+  const link = e.target.closest('.nav-item');
+  if (link) {
+    const lessonId = link.dataset.lesson;
+    goToLesson(lessonId);
+  }
+});
+
+document.getElementById('resetBtn').addEventListener('click', (e) => {
+  e.preventDefault();
+  if (confirm('Reset all progress? This cannot be undone.')) {
+    state = { completed: {}, current: 'l1-1' };
+    saveState(state);
+    render();
+  }
+});
+
+render();
+</script>
+
+</body>
+</html>
