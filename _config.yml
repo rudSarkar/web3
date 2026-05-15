@@ -1,0 +1,28 @@
+title: "Learn Web3 Bug Bounty"
+description: "Master smart contract security step by step"
+baseurl: ""
+url: "https://web3.rudra0x01.xyz"
+
+# Collections
+collections:
+  case_studies:
+    output: true
+    permalink: /case-studies/:name/
+
+# Build settings
+markdown: kramdown
+highlighter: rouge
+permalink: pretty
+
+# Exclude from build
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - vendor/
+  - node_modules/
+  - .git/
+  - .bundle/
+
+# Sass
+sass:
+  style: compressed

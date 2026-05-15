@@ -1,0 +1,67 @@
+---
+layout: default
+---
+{% assign chapter_data = site.data.curriculum.chapters | where: "id", page.chapter_id | first %}
+{% assign lessons = chapter_data.lessons %}
+{% assign prev_lesson = nil %}
+{% assign next_lesson = nil %}
+{% for l in lessons %}
+  {% if l.slug == page.lesson_slug %}
+    {% if forloop.index0 > 0 %}
+      {% assign prev_idx = forloop.index0 | minus: 1 %}
+      {% assign prev_lesson = lessons[prev_idx] %}
+    {% endif %}
+    {% unless forloop.last %}
+      {% assign next_idx = forloop.index0 | plus: 1 %}
+      {% assign next_lesson = lessons[next_idx] %}
+    {% endunless %}
+  {% endif %}
+{% endfor %}
+
+<div class="page-with-sidebar">
+  <aside class="sidebar">
+    {% include sidebar.html chapter=chapter_data current_slug=page.lesson_slug %}
+  </aside>
+  <div class="main-content">
+    <nav class="breadcrumb">
+      <a href="/">Home</a> &#x203A;
+      <a href="/chapter-{{ page.chapter_id }}/">{{ chapter_data.title }}</a> &#x203A;
+      {{ page.title }}
+    </nav>
+
+    <div class="lesson-header">
+      <div class="lesson-meta">
+        <span class="lesson-level {{ page.level }}">
+          {% if page.level == 'beginner' %}&#x1F331;{% elsif page.level == 'intermediate' %}&#x1F33F;{% elsif page.level == 'advanced' %}&#x1F333;{% else %}&#x1F4AA;{% endif %}
+          {{ page.level | capitalize }}
+        </span>
+        <span class="lesson-time">&#x23F1;&#xFE0F; {{ page.time }}</span>
+      </div>
+      <h1 class="lesson">{{ page.title }}</h1>
+    </div>
+
+    <div class="lesson lesson-body">
+      {{ content }}
+    </div>
+
+    <div class="lesson-nav">
+      {% if prev_lesson %}
+        <a href="/chapter-{{ page.chapter_id }}/{{ prev_lesson.slug }}/" class="nav-btn secondary">&#x2190; {{ prev_lesson.title }}</a>
+      {% else %}
+        <div></div>
+      {% endif %}
+
+      <button class="nav-btn mark-complete-btn"
+              data-lesson-id="{{ page.lesson_id }}"
+              onclick="toggleComplete(this)">
+        Mark Complete
+      </button>
+
+      {% if next_lesson %}
+        <a href="/chapter-{{ page.chapter_id }}/{{ next_lesson.slug }}/" class="nav-btn">{{ next_lesson.title }} &#x2192;</a>
+      {% else %}
+        <a href="/chapter-{{ page.chapter_id }}/#quiz" class="nav-btn">Take Chapter Quiz &#x2192;</a>
+      {% endif %}
+    </div>
+  </div>
+</div>

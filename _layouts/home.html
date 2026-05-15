@@ -1,0 +1,68 @@
+---
+layout: default
+---
+<!-- Hero -->
+<div class="hero">
+  <div class="hero-content">
+    <h1>Learn <span class="highlight">Web3 Bug Bounty</span></h1>
+    <p>Master smart contract security step by step — from blockchain basics to earning your first bug bounty</p>
+    {% assign total_lessons = 0 %}
+    {% for chapter in site.data.curriculum.chapters %}
+      {% assign total_lessons = total_lessons | plus: chapter.lessons.size %}
+    {% endfor %}
+    <div class="hero-stats">
+      <div class="stat"><span class="stat-value">{{ total_lessons }}</span><span class="stat-label">Lessons</span></div>
+      <div class="stat"><span class="stat-value">{{ site.data.curriculum.chapters.size }}</span><span class="stat-label">Chapters</span></div>
+      <div class="stat"><span class="stat-value">4</span><span class="stat-label">Case Studies</span></div>
+      <div class="stat"><span class="stat-value">100%</span><span class="stat-label">Free</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="home-chapters">
+  <div class="home-intro">
+    <h3>&#x1F4A1; Perfect for Web/API Bug Hunters</h3>
+    <p>You already know how to find bugs in web applications. This tutorial will teach you smart contract security from the ground up, building on your existing skills. No crypto background needed.</p>
+  </div>
+  <div class="section-title">&#x1F4D6; Learning Chapters</div>
+  <div class="chapter-grid">
+    {% for chapter in site.data.curriculum.chapters %}
+    <a href="/chapter-{{ chapter.id }}/" class="chapter-card"
+       data-chapter-progress="{{ chapter.id }}"
+       data-lesson-ids='{{ chapter.lessons | map: "id" | jsonify }}'>
+      <div class="chapter-card-top">
+        <span class="chapter-num">Chapter {{ chapter.id }}</span>
+        <span class="level-badge {{ chapter.level }}">{{ chapter.level }}</span>
+      </div>
+      <h3>{{ chapter.title }}</h3>
+      <div class="chapter-card-meta">
+        <span>&#x1F4DA; {{ chapter.lessons.size }} lesson{% if chapter.lessons.size != 1 %}s{% endif %}</span>
+        <span>&#x23F1;&#xFE0F; {{ chapter.time }}</span>
+      </div>
+      <div class="chapter-progress-wrap">
+        <div class="chapter-progress-label">
+          <span><span class="chapter-progress-done">0</span>/{{ chapter.lessons.size }} lessons</span>
+          <span class="chapter-progress-pct">0%</span>
+        </div>
+        <div class="chapter-progress-bar"><div class="chapter-progress-fill" style="width:0%"></div></div>
+      </div>
+      <div class="chapter-cta">Start Chapter &#x2192;</div>
+    </a>
+    {% endfor %}
+
+    <!-- Case Studies card -->
+    <a href="/case-studies/" class="chapter-card case-studies-card">
+      <div class="chapter-card-top">
+        <span class="chapter-num" style="color:rgba(255,255,255,0.5)">Bonus</span>
+        <span class="level-badge special">case studies</span>
+      </div>
+      <h3>&#x2620;&#xFE0F; Hacking Case Studies</h3>
+      <div class="chapter-card-meta">
+        <span>&#x1F4CA; 4 real hacks analyzed</span>
+        <span>&#x1F4B0; $600M+ lost</span>
+      </div>
+      <p style="font-size:14px;color:rgba(255,255,255,0.7);line-height:1.6;">Deep-dives into The DAO Hack, Parity Freeze, Euler Finance, and Nomad Bridge with annotated vulnerable code.</p>
+      <div class="chapter-cta">Read Case Studies &#x2192;</div>
+    </a>
+  </div>
+</div>

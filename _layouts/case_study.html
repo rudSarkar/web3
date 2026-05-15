@@ -1,0 +1,20 @@
+---
+layout: default
+---
+<div class="case-study-page">
+  <div class="cs-detail-hero">
+    <div class="cs-hero-content">
+      <a href="/case-studies/" class="cs-back-btn">&#x2190; All Case Studies</a>
+      <h1>{{ page.title }}</h1>
+      <div class="cs-detail-chips">
+        <span class="stat-chip amount">&#x1F4B8; {{ page.amount }}</span>
+        <span class="stat-chip type">&#x1F512; {{ page.vuln_type }}</span>
+        <span class="stat-chip date">&#x1F4C5; {{ page.date }}</span>
+      </div>
+      <p class="cs-summary">{{ page.summary }}</p>
+    </div>
+  </div>
+  <div class="case-study-view cs-detail-content">
+    {{ content }}
+  </div>
+</div>

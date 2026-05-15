@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ page.title }} — Learn Web3 Bug Bounty</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/main.css">
+</head>
+<body>
+  {% include header.html %}
+  <main id="page-content">
+    {{ content }}
+  </main>
+  <footer>
+    <p><strong>Learn Web3 Bug Bounty</strong> &mdash; A practical tutorial for bug hunters</p>
+    <p>Progress saved locally in your browser &bull; No account required</p>
+  </footer>
+  <script src="/assets/js/progress.js"></script>
+  {% if page.layout == 'chapter' %}
+  <script src="/assets/js/quiz.js"></script>
+  {% endif %}
+</body>
+</html>

@@ -1,0 +1,22 @@
+<div class="sidebar-inner">
+  <a href="/" class="sidebar-back">&#x2190; All Chapters</a>
+  <div class="sidebar-chapter-title">Chapter {{ include.chapter.id }}: {{ include.chapter.title }}</div>
+  <nav class="sidebar-lessons">
+    {% for lesson in include.chapter.lessons %}
+    <a href="/chapter-{{ include.chapter.id }}/{{ lesson.slug }}/"
+       class="sidebar-lesson-item {% if lesson.slug == include.current_slug %}active{% endif %}"
+       data-lesson-id="{{ lesson.id }}">
+      <div class="lesson-check">
+        <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
+          <path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span>{{ lesson.title }}</span>
+      <span class="badge {{ lesson.level }}">{{ lesson.level }}</span>
+    </a>
+    {% endfor %}
+    <a href="/chapter-{{ include.chapter.id }}/#quiz" class="sidebar-quiz-btn" data-chapter-id="{{ include.chapter.id }}">
+      &#x1F4DD; Chapter Quiz
+    </a>
+  </nav>
+</div>

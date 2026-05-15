@@ -1,0 +1,58 @@
+---
+layout: default
+---
+{% assign chapter_data = site.data.curriculum.chapters | where: "id", page.chapter_id | first %}
+{% assign chapter_id_str = page.chapter_id | append: "" %}
+{% assign quiz_data = site.data.quizzes[chapter_id_str] %}
+
+<div class="chapter-page">
+  <div class="chapter-hero">
+    <div class="chapter-hero-content">
+      <a href="/" class="back-link">&#x2190; All Chapters</a>
+      <div class="chapter-tag">Chapter {{ page.chapter_id }}</div>
+      <h1>{{ page.title }}</h1>
+      <div class="chapter-hero-meta">
+        <span class="level-badge {{ chapter_data.level }}">{{ chapter_data.level }}</span>
+        <span>&#x1F4DA; {{ chapter_data.lessons.size }} lesson{% if chapter_data.lessons.size != 1 %}s{% endif %}</span>
+        <span>&#x23F1;&#xFE0F; {{ chapter_data.time }}</span>
+      </div>
+      <p>{{ page.description }}</p>
+    </div>
+  </div>
+
+  <div class="chapter-content">
+    <!-- Lesson Cards -->
+    <section class="lessons-section">
+      <h2>Lessons</h2>
+      <div class="lesson-cards">
+        {% for lesson in chapter_data.lessons %}
+        <a href="/chapter-{{ page.chapter_id }}/{{ lesson.slug }}/"
+           class="lesson-card"
+           data-lesson-id="{{ lesson.id }}"
+           data-lesson-num="{{ forloop.index }}">
+          <div class="lesson-card-num">{{ forloop.index }}</div>
+          <div class="lesson-card-body">
+            <h3>{{ lesson.title }}</h3>
+            <div class="lesson-card-meta">
+              <span class="level-badge-sm {{ lesson.level }}">{{ lesson.level }}</span>
+              <span>&#x23F1;&#xFE0F; {{ lesson.time }}</span>
+            </div>
+          </div>
+          <div class="lesson-card-status" data-status="{{ lesson.id }}">&#x2192;</div>
+        </a>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- Quiz Section -->
+    <section class="quiz-section" id="quiz">
+      <h2>Chapter Quiz</h2>
+      <p>Test your knowledge — answer 3 out of 5 questions correctly to pass.</p>
+      <div id="quiz-container"
+           data-chapter-id="{{ page.chapter_id }}"
+           data-quiz='{{ quiz_data | jsonify }}'>
+        <button class="start-quiz-btn" onclick="Quiz.start()">Start Quiz &#x2192;</button>
+      </div>
+    </section>
+  </div>
+</div>

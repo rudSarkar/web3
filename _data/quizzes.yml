@@ -1,0 +1,377 @@
+"1":
+  - q: "What happens when a smart contract transaction runs out of gas?"
+    options:
+      - "Transaction completes with partial state changes"
+      - "All state changes revert but gas is still consumed"
+      - "No gas is consumed and the state reverts cleanly"
+      - "The miner pays the remaining gas cost"
+    correct: 1
+    explanation: "Gas is consumed up to the point of failure; state is rolled back to prevent partial execution."
+  - q: "Which account type CANNOT initiate a transaction?"
+    options:
+      - "Externally Owned Account (EOA)"
+      - "Hardware wallet account"
+      - "Smart Contract Account"
+      - "Multi-sig wallet account"
+    correct: 2
+    explanation: "Contracts only execute when called by an EOA. They cannot independently send transactions."
+  - q: "Why is tx.origin dangerous for authentication?"
+    options:
+      - "It's deprecated in Solidity 0.8+"
+      - "It consumes too much gas"
+      - "A malicious contract can trick a user into calling it, making tx.origin the victim's address"
+      - "It only works on testnets"
+    correct: 2
+    explanation: "tx.origin is the original EOA — a phishing contract can be the middleman while tx.origin still shows the victim."
+  - q: "What makes blockchain data immutable?"
+    options:
+      - "Data is encrypted with quantum-proof cryptography"
+      - "Altering one block invalidates the hashes of all subsequent blocks"
+      - "Government laws prevent modification"
+      - "Smart contracts contain self-destruct prevention logic"
+    correct: 1
+    explanation: "Each block contains the hash of the previous block — changing historical data breaks the entire chain."
+  - q: "What is the biggest security implication of smart contract immutability?"
+    options:
+      - "Users may forget their passwords"
+      - "The blockchain slows down over time"
+      - "Bugs cannot be patched after deployment — vulnerabilities are permanent"
+      - "Contracts use too much storage"
+    correct: 2
+    explanation: "Unlike web apps, you can't push a hotfix. Bugs found post-deployment require proxy upgrades or migration."
+
+"2":
+  - q: "What is the default visibility of a Solidity state variable?"
+    options:
+      - "public"
+      - "private"
+      - "internal"
+      - "external"
+    correct: 2
+    explanation: "State variables default to internal — accessible within the contract and derived contracts."
+  - q: "What does the `payable` keyword enable?"
+    options:
+      - "Gas-free transactions for the caller"
+      - "A function or address to receive ETH"
+      - "Automatic payment forwarding to the contract owner"
+      - "Free deployments on testnets"
+    correct: 1
+    explanation: "Without `payable`, a function will revert if ETH is sent to it."
+  - q: "Which storage location is most expensive in Solidity?"
+    options:
+      - "memory"
+      - "calldata"
+      - "storage"
+      - "stack"
+    correct: 2
+    explanation: "Storage persists on-chain and costs ~20,000 gas to write. Memory and calldata are temporary and far cheaper."
+  - q: "Which visibility modifier prevents BOTH external AND internal inheritance access?"
+    options:
+      - "private"
+      - "internal"
+      - "external"
+      - "restricted"
+    correct: 0
+    explanation: "`private` is the most restrictive — only the declaring contract can access it."
+  - q: "What is the key difference between `memory` and `storage`?"
+    options:
+      - "Memory is persistent; storage is temporary"
+      - "Storage persists on the blockchain; memory exists only during function execution"
+      - "They are identical but used for different variable types"
+      - "Memory costs more gas to read than storage"
+    correct: 1
+    explanation: "Storage changes are permanent on-chain. Memory is wiped after the function call ends."
+
+"3":
+  - q: "What command initializes a new Foundry project?"
+    options:
+      - "forge new my-project"
+      - "forge init my-project"
+      - "foundry create my-project"
+      - "forge setup my-project"
+    correct: 1
+    explanation: "`forge init` scaffolds a new Foundry project with the standard directory structure."
+  - q: "What is `anvil` in the Foundry toolkit?"
+    options:
+      - "A Solidity linter"
+      - "A contract deployment script runner"
+      - "A local Ethereum node for development and testing"
+      - "A mainnet fork utility"
+    correct: 2
+    explanation: "`anvil` is Foundry's local testnet — similar to Hardhat's node but faster and written in Rust."
+  - q: "Which command runs Foundry tests with maximum verbosity?"
+    options:
+      - "forge test -v"
+      - "forge test --verbose"
+      - "forge test -vvvv"
+      - "forge run --debug"
+    correct: 2
+    explanation: "Each `-v` adds more detail. `-vvvv` shows full traces including every opcode executed."
+  - q: "What file holds Foundry project configuration?"
+    options:
+      - "foundry.json"
+      - "forge.config.js"
+      - "foundry.config.toml"
+      - "foundry.toml"
+    correct: 3
+    explanation: "`foundry.toml` configures compiler settings, optimizer, fuzz runs, RPC URLs, and more."
+  - q: "What advantage do Foundry tests written in Solidity have over JavaScript-based tests?"
+    options:
+      - "Solidity tests run 10x faster on all machines"
+      - "Tests execute in the EVM directly, enabling cheatcodes and realistic fork testing"
+      - "Solidity tests require no compilation step"
+      - "JavaScript lacks async support for blockchain calls"
+    correct: 1
+    explanation: "Solidity tests use Foundry's cheatcodes (vm.prank, vm.warp, vm.deal) to simulate any blockchain state."
+
+"4":
+  - q: "What is the core rule of the Checks-Effects-Interactions (CEI) pattern?"
+    options:
+      - "Always use require() before calling external contracts"
+      - "Update all state variables before making any external calls"
+      - "Check return values of all external calls"
+      - "Use transfer() instead of call() for ETH transfers"
+    correct: 1
+    explanation: "CEI ensures state is already updated if a reentrant call occurs — the external call can't exploit stale state."
+  - q: "Which code pattern creates a reentrancy vulnerability?"
+    options:
+      - "Emitting an event after a state change"
+      - "Using a modifier to check access control"
+      - "Sending ETH with .call() before updating the sender's balance"
+      - "Reading a state variable in a view function"
+    correct: 2
+    explanation: "Sending ETH before updating the balance lets the recipient re-enter and drain funds in a loop."
+  - q: "What makes front-running profitable for attackers?"
+    options:
+      - "Attackers can read private state variables"
+      - "They see pending transactions in the mempool and submit their own with higher gas"
+      - "They can modify the blockchain's transaction ordering"
+      - "They exploit integer overflow in gas calculations"
+    correct: 1
+    explanation: "Mempool visibility + gas price priority = ability to sandwich or copy transactions before victims."
+  - q: "Why is using spot price from a DEX as a price oracle dangerous?"
+    options:
+      - "DEX prices are always outdated by 15 minutes"
+      - "Smart contracts cannot read DEX state"
+      - "Spot price can be manipulated within a single transaction using flash loans"
+      - "DEX fees make prices inaccurate"
+    correct: 2
+    explanation: "Flash loans allow massive capital with zero collateral — enough to move spot prices and exploit dependent protocols atomically."
+  - q: "What is the primary danger of delegatecall?"
+    options:
+      - "It costs twice the gas of a regular call"
+      - "It executes the callee's code in the caller's storage context, enabling storage collisions"
+      - "It can only be called by the contract owner"
+      - "It cannot return values to the caller"
+    correct: 1
+    explanation: "Delegatecall runs the target's logic but reads/writes the CALLER's storage — a misaligned target corrupts the caller's state."
+
+"5":
+  - q: "In a flash loan price manipulation attack, what is the attacker's key resource?"
+    options:
+      - "A compromised validator node"
+      - "Insider knowledge of the protocol's admin keys"
+      - "Massive uncollateralized capital within a single transaction"
+      - "A botnet to spam the network"
+    correct: 2
+    explanation: "Flash loans grant huge capital with no collateral — enough to move pool prices within one atomic transaction."
+  - q: "What is a sandwich attack?"
+    options:
+      - "Inserting a malicious contract between two trusted contracts"
+      - "Front-running a victim's swap by buying before and selling after their transaction"
+      - "Locking protocol funds by making deposits that cannot be withdrawn"
+      - "Draining a lending pool through recursive borrowing"
+    correct: 1
+    explanation: "Attacker buys before victim (price rises), victim buys at inflated price, attacker sells at profit."
+  - q: "In a lending protocol, when does liquidation occur?"
+    options:
+      - "When the protocol owner decides to exit"
+      - "When a borrower's collateral value drops below the required ratio"
+      - "When a flash loan is not repaid"
+      - "When the interest rate exceeds 100%"
+    correct: 1
+    explanation: "Below the liquidation threshold, anyone can repay the debt and receive collateral at a discount."
+  - q: "Why are bridges the highest-value targets in DeFi?"
+    options:
+      - "They use the oldest and least-audited Solidity code"
+      - "They concentrate assets from multiple chains into a single set of contracts"
+      - "Bridge validators have no economic incentive to protect funds"
+      - "Bridges are always deployed without time locks"
+    correct: 1
+    explanation: "Bridges hold the assets backing cross-chain tokens — one vulnerability can drain the entire TVL instantly."
+  - q: "What is a governance flash loan attack?"
+    options:
+      - "Using a flash loan to crash a governance token's price"
+      - "Borrowing governance tokens to pass a malicious proposal within one transaction"
+      - "Locking governance contract funds via a flash loan"
+      - "Front-running a governance vote with a flash loan"
+    correct: 1
+    explanation: "If governance uses snapshot-at-vote-time, flash-borrowing tokens lets an attacker gain majority voting power atomically."
+
+"6":
+  - q: "What should you read FIRST when starting an audit?"
+    options:
+      - "Jump to the most complex contract immediately"
+      - "Run Slither and start fixing its findings"
+      - "Read documentation, README, and any prior audit reports to understand the protocol"
+      - "Search GitHub for similar protocol code to compare"
+    correct: 2
+    explanation: "Understanding intended behavior prevents misidentifying features as bugs and reveals what invariants to protect."
+  - q: "What does a threat model identify?"
+    options:
+      - "The exact line numbers of all vulnerabilities"
+      - "Assets worth protecting, trust boundaries, and how attackers could violate invariants"
+      - "The optimal order to audit contract functions"
+      - "Which Slither detectors to enable"
+    correct: 1
+    explanation: "Threat modeling is structured thinking about WHAT could go wrong, FOR WHOM, and WHY — before you read a line of code."
+  - q: "What makes a finding 'Critical' severity?"
+    options:
+      - "It appears in more than 5 functions"
+      - "Slither marks it as high confidence"
+      - "Direct loss of funds or protocol insolvency with no special preconditions required"
+      - "It requires admin access to exploit"
+    correct: 2
+    explanation: "Critical = anyone can exploit it to steal funds or break the protocol. No prerequisites, no permissions needed."
+  - q: "Why is a working Proof of Concept (PoC) the most important part of a report?"
+    options:
+      - "Protocols won't pay without a PoC regardless of severity"
+      - "It proves the finding is real and demonstrates exact impact — undeniable evidence"
+      - "It allows the protocol team to patch the bug automatically"
+      - "It satisfies Immunefi's mandatory submission format"
+    correct: 1
+    explanation: "A PoC turns a theoretical claim into demonstrated reality. Without it, findings are routinely disputed or downgraded."
+  - q: "What does Slither primarily detect?"
+    options:
+      - "Runtime errors and panics during execution"
+      - "Gas waste and optimization opportunities only"
+      - "Common vulnerability patterns through static analysis of Solidity source"
+      - "Cryptographic weaknesses in signature verification"
+    correct: 2
+    explanation: "Slither runs 80+ detectors against source code without executing it — a fast first pass for common bug patterns."
+
+"7":
+  - q: "What is Ethernaut?"
+    options:
+      - "A cryptocurrency exchange built on Ethereum"
+      - "A professional smart contract audit firm"
+      - "An on-chain wargame where you hack intentionally vulnerable contracts"
+      - "Ethereum's official developer certification"
+    correct: 2
+    explanation: "Ethernaut by OpenZeppelin presents progressively harder challenges — each level teaches a real vulnerability."
+  - q: "What makes flash loans unique?"
+    options:
+      - "They require collateral worth 150% of the loan"
+      - "They must be borrowed and repaid within a single transaction"
+      - "They are only available to KYC-verified users"
+      - "They use fiat currency as the underlying asset"
+    correct: 1
+    explanation: "The atomicity of blockchain transactions enables flash loans — if repayment fails, the entire transaction reverts."
+  - q: "What real-world scenario does Damn Vulnerable DeFi simulate?"
+    options:
+      - "Basic Solidity syntax learning"
+      - "DeFi protocol exploits found in real audits"
+      - "Smart contract gas optimization challenges"
+      - "NFT metadata vulnerabilities"
+    correct: 1
+    explanation: "DVDF simulates lending pools, flash loans, oracle attacks, and other DeFi-specific vulnerabilities."
+  - q: "What should you do AFTER solving each CTF challenge?"
+    options:
+      - "Move immediately to the next level"
+      - "Read writeups and other solutions to discover approaches you may have missed"
+      - "Delete your solution to keep it secret"
+      - "Submit it anonymously for security"
+    correct: 1
+    explanation: "Learning multiple solution paths for the same challenge dramatically accelerates your pattern recognition."
+  - q: "In Web3 security, CTF stands for:"
+    options:
+      - "Contract Testing Framework"
+      - "Crypto Transfer Functionality"
+      - "Capture The Flag — competitions to hack vulnerable contracts"
+      - "Certified Token Finder"
+    correct: 2
+    explanation: "CTFs in Web3 security are competitions where you exploit intentionally vulnerable contracts to capture the flag."
+
+"8":
+  - q: "What distinguishes Immunefi from other bug bounty platforms?"
+    options:
+      - "It only accepts reports from certified auditors"
+      - "It hosts the largest Web3 bug bounties with payouts up to $10M+"
+      - "It focuses exclusively on low-severity informational bugs"
+      - "Researchers receive equity instead of cash rewards"
+    correct: 1
+    explanation: "Immunefi has paid out $100M+ to researchers. Protocols like MakerDAO offer $10M for critical bugs."
+  - q: "What makes Immunefi's critical payouts dramatically higher than traditional bug bounties?"
+    options:
+      - "They receive government subsidies for security research"
+      - "The protocols hold billions in TVL — a critical bug could steal far more"
+      - "Immunefi takes no platform fee from researchers"
+      - "They inflate payouts to attract researchers"
+    correct: 1
+    explanation: "When a protocol holds $1B TVL, a $1M bug bounty is rational — it costs less than a hack."
+  - q: "What is Solodit?"
+    options:
+      - "A smart contract deployment automation tool"
+      - "A Web3 security audit firm competing with Trail of Bits"
+      - "An aggregated database of 50,000+ smart contract vulnerability findings from audits"
+      - "Cyfrin's Solidity linter and static analyzer"
+    correct: 2
+    explanation: "Solodit indexes audit findings from every major firm and contest platform — the closest thing to a vulnerability encyclopedia."
+  - q: "Why is building a daily Solodit reading habit so important?"
+    options:
+      - "Solodit awards badges for daily active users"
+      - "Repeated exposure to real vulnerability patterns builds subconscious pattern recognition"
+      - "It's a prerequisite for Code4rena registration"
+      - "You must have read 100 findings before submitting to Immunefi"
+    correct: 1
+    explanation: "Elite auditors don't invent new bug categories — they recognize familiar patterns. Daily reading builds this library."
+  - q: "What distinguishes Code4rena from Immunefi?"
+    options:
+      - "Code4rena only accepts auditors with 5+ years of experience"
+      - "Immunefi runs time-limited competitive contests; Code4rena only has private bounties"
+      - "Code4rena runs public competitive audit contests with shared prize pools"
+      - "They use identical submission and payout processes"
+    correct: 2
+    explanation: "Code4rena's competitive model means multiple auditors race to find bugs in the same codebase — rewards are distributed by severity and uniqueness."
+
+"9":
+  - q: "What is Cyfrin Updraft known for in the Web3 security space?"
+    options:
+      - "A paid-only professional certification program"
+      - "Free, comprehensive smart contract development and security courses"
+      - "A bug bounty platform for enterprise protocols"
+      - "A Solidity compiler alternative"
+    correct: 1
+    explanation: "Cyfrin Updraft offers Patrick Collins' full courses for free, covering everything from Solidity basics to advanced security."
+  - q: "Approximately how long is Patrick Collins' complete blockchain development course?"
+    options:
+      - "8 hours"
+      - "16 hours"
+      - "32 hours"
+      - "64 hours"
+    correct: 2
+    explanation: "One of the most comprehensive free courses available — 32+ hours covering smart contract development end-to-end."
+  - q: "What study approach do top auditors recommend?"
+    options:
+      - "Complete every course before writing a single line of code"
+      - "Study theory only until you have a job offer"
+      - "Combine courses, CTF practice, and reading real audit reports simultaneously"
+      - "Focus exclusively on one vulnerability type until mastery"
+    correct: 2
+    explanation: "The fastest learners mix structured learning with hands-on practice and real-world examples from day one."
+  - q: "What is the PRIMARY value of reading audit reports on Solodit?"
+    options:
+      - "Memorizing every CVE number and CVSS score"
+      - "Building pattern recognition for vulnerability types across many protocols"
+      - "It's required for Immunefi platform applications"
+      - "Audit reports contain the full contract source code"
+    correct: 1
+    explanation: "Top auditors recognize bugs because they've seen similar patterns before — Solodit is how you build that library."
+  - q: "Which of these is the MOST important habit for building a security mindset?"
+    options:
+      - "Reading crypto news and price charts daily"
+      - "Following Solidity release notes closely"
+      - "Reading real audit reports and post-mortems of actual exploits"
+      - "Memorizing EVM opcodes in order"
+    correct: 2
+    explanation: "Security intuition comes from exposure to real vulnerabilities — reading how experts find and describe bugs trains your eye."
